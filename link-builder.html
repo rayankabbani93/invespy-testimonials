@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Testimonial link builder | Invespy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0D0220;--grad:linear-gradient(90deg,#E112DB 0%,#2747ED 100%);--line:rgba(255,255,255,.12);--soft:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#1A0638 0%,#0D0220 60%) #0D0220;color:#fff;font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding:28px 18px 60px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.sub{color:var(--soft);margin-top:8px}
+.grid{display:grid;gap:18px;margin-top:24px}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1.15fr;align-items:start}}
+.card{padding:22px;border-radius:20px;background:rgba(255,255,255,.055);border:1px solid var(--line)}
+.card h2{font-size:16px;font-weight:600;margin-bottom:14px}
+label{display:block;font-size:12.5px;font-weight:500;color:var(--soft);margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+input,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(13,2,32,.55);color:#fff;font:inherit;font-size:15px}
+textarea{resize:vertical;line-height:1.5}
+input:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shadow:0 0 0 3px rgba(180,75,232,.3)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:500;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--grad);border-color:transparent;font-weight:600}
+.out{margin-top:18px}
+.out:first-of-type{margin-top:0}
+.outhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.outhead span{font-size:12.5px;font-weight:600;color:var(--soft)}
+.copy{min-height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--grad);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.copy.ok{background:#1E7B55}
+.link{word-break:break-all;font-size:13.5px;min-height:0}
+.warn{margin-top:10px;font-size:13px;color:#FFC53D}
+.fine{margin-top:16px;font-size:12.5px;color:rgba(255,255,255,.55)}
+a{color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Testimonial <span class="g">link builder</span></h1>
+  <p class="sub">Fill in the client details, pick who is sending, then copy the link and the ready message. Nothing is sent from this page.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Client details</h2>
+      <label for="base">Page address (base URL)</label>
+      <input id="base" type="url" value="https://rayankabbani93.github.io/invespy-testimonials/" spellcheck="false">
+      <label for="company">Company (developer)</label>
+      <input id="company" type="text" maxlength="70" placeholder="Example Developer">
+      <label for="contact">Contact name</label>
+      <input id="contact" type="text" maxlength="60" placeholder="Example Client">
+      <label for="project">Project</label>
+      <input id="project" type="text" maxlength="70" placeholder="Example Tower">
+      <label for="title">Job title (optional)</label>
+      <input id="title" type="text" maxlength="60" placeholder="Sales Director">
+      <label id="refLabel">Sent by</label>
+      <div class="seg" id="ref" role="radiogroup" aria-labelledby="refLabel">
+        <button type="button" role="radio" data-ref="joseph" aria-checked="false">Joseph</button>
+        <button type="button" role="radio" data-ref="gaelle" aria-checked="false">Gaelle</button>
+        <button type="button" role="radio" data-ref="rayan" aria-checked="true">Rayan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ready to copy</h2>
+      <div class="out">
+        <div class="outhead"><span>Personal link</span><button type="button" class="copy" data-copy="link">Copy</button></div>
+        <textarea id="link" class="link" rows="3" readonly aria-label="Personal link"></textarea>
+        <p class="fine"><a id="open" href="#" target="_blank" rel="noopener">Open the link to check it</a></p>
+      </div>
+      <div class="out">
+        <div class="outhead"><span>WhatsApp message</span><button type="button" class="copy" data-copy="wa">Copy</button></div>
+        <textarea id="wa" rows="6" aria-label="WhatsApp message"></textarea>
+      </div>
+      <div class="out">
+        <div class="outhead"><span>Email subject</span><button type="button" class="copy" data-copy="subj">Copy</button></div>
+        <input id="subj" type="text" aria-label="Email subject">
+      </div>
+      <div class="out">
+        <div class="outhead"><span>Email text</span><button type="button" class="copy" data-copy="mail">Copy</button></div>
+        <textarea id="mail" rows="11" aria-label="Email text"></textarea>
+      </div>
+      <p class="warn" id="warn" hidden></p>
+      <p class="fine">You can edit the messages before copying. Editing the details on the left rewrites them.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NAMES = { joseph: 'Joseph', gaelle: 'Gaelle', rayan: 'Rayan' };
+  var ref = 'rayan';
+
+  function v(id) { return $(id).value.replace(/\s+/g, ' ').trim(); }
+
+  function build() {
+    var base = v('base'), company = v('company'), contact = v('contact'), project = v('project'), title = v('title');
+    var params = [];
+    function add(k, val) { if (val) params.push(k + '=' + encodeURIComponent(val)); }
+    add('dev', company); add('name', contact); add('project', project); add('title', title); add('ref', ref);
+    var link = base ? base + (base.indexOf('?') >= 0 ? '&' : '?') + params.join('&') : '';
+    var first = contact.split(' ')[0], sender = NAMES[ref];
+    var hi = first ? 'Hi ' + first + ',' : 'Hi,';
+    var about = project ? ' with ' + project : '';
+
+    $('link').value = link;
+    $('open').href = link || '#';
+    $('wa').value = hi + ' it is ' + sender + ' from Invespy. Thank you for trusting us' + about + '. '
+      + 'Could you spare one minute to share how it has been so far? It is just a few taps on your phone:\n\n'
+      + link + '\n\nThank you, it means a lot to our team.';
+    $('subj').value = 'One minute to share your Invespy experience' + (project ? ' (' + project + ')' : '');
+    $('mail').value = hi + '\n\nThank you for trusting Invespy' + about + '. It is a pleasure working with you'
+      + (company ? ' and the ' + company + ' team' : '') + '.\n\n'
+      + 'Could you spare one minute to tell us how it has been so far? It is a short form, just a few taps, and it works well on your phone:\n\n'
+      + link + '\n\nYour feedback helps us improve, and with your permission we would love to feature your words.\n\n'
+      + 'Best Regards,\n' + sender;
+
+    var warn = [];
+    if (!company) warn.push('company');
+    if (!contact) warn.push('contact name');
+    if (!project) warn.push('project');
+    $('warn').hidden = !warn.length;
+    $('warn').textContent = warn.length ? 'Still missing: ' + warn.join(', ') + '. The client will be asked to type what is missing.' : '';
+  }
+
+  ['base', 'company', 'contact', 'project', 'title'].forEach(function (id) { $(id).addEventListener('input', build); });
+  var seg = $('ref'), opts = Array.prototype.slice.call(seg.children);
+  function pick(b) {
+    ref = b.dataset.ref;
+    opts.forEach(function (o) { var on = o === b; o.setAttribute('aria-checked', on ? 'true' : 'false'); o.tabIndex = on ? 0 : -1; });
+    build();
+  }
+  opts.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(b); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var n = opts[(i + d + opts.length) % opts.length]; n.focus(); pick(n);
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var field = $(btn.dataset.copy), text = field.value;
+      function done() { btn.textContent = 'Copied'; btn.classList.add('ok'); setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1600); }
+      function legacy() { field.focus(); field.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, legacy);
+      else legacy();
+    });
+  });
+
+  pick(opts[2]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invespy testimonials embed (preview page)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Preview page only. Do not copy this block. */
+  body{margin:0;background:#0D0220;font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     INVESPY TESTIMONIALS: COPY FROM HERE ...
+     Paste this whole block where the section should appear.
+     Layout: data-layout="carousel" (default) or data-layout="wall".
+     ============================================================ -->
+<section class="ivt" id="invespy-testimonials" data-layout="carousel" aria-labelledby="ivt-title" hidden>
+  <div class="ivt-in">
+    <header class="ivt-head">
+      <span class="ivt-tag">Testimonials</span>
+      <h2 id="ivt-title">Developers <span class="ivt-g">trust</span> Invespy</h2>
+      <p class="ivt-sub">What property developers say about working with us.</p>
+    </header>
+    <div class="ivt-stage">
+      <button type="button" class="ivt-arrow ivt-prev" aria-label="Previous testimonial">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <ul class="ivt-track" tabindex="0" aria-label="Testimonials"></ul>
+      <button type="button" class="ivt-arrow ivt-next" aria-label="Next testimonial">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="ivt-dots" role="group" aria-label="Choose a testimonial"></div>
+  </div>
+</section>
+
+<style>
+.ivt{
+  /* Restyle here: every colour and size the section uses is one of these variables. */
+  --ivt-bg:#0D0220; --ivt-text:#FFFFFF; --ivt-soft:rgba(255,255,255,.74); --ivt-line:rgba(255,255,255,.12);
+  --ivt-card:rgba(255,255,255,.055); --ivt-grad:linear-gradient(90deg,#E112DB 0%,#2747ED 100%);
+  --ivt-gold:#FFC53D; --ivt-radius:22px; --ivt-card-w:364px; --ivt-max:1180px; --ivt-pad:72px;
+  --ivt-font:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  position:relative;overflow:hidden;background:var(--ivt-bg);color:var(--ivt-text);font-family:var(--ivt-font);
+  padding:var(--ivt-pad) 0;line-height:1.5;-webkit-font-smoothing:antialiased;isolation:isolate
+}
+.ivt[hidden]{display:none}
+.ivt *{box-sizing:border-box;margin:0;padding:0}
+.ivt:before,.ivt:after{content:"";position:absolute;z-index:-1;width:520px;height:520px;border-radius:50%;filter:blur(110px);opacity:.4;pointer-events:none}
+.ivt:before{background:#E112DB;left:-180px;top:-200px}
+.ivt:after{background:#2747ED;right:-200px;bottom:-240px}
+.ivt-in{max-width:var(--ivt-max);margin:0 auto;padding:0 24px}
+.ivt-head{text-align:center;margin-bottom:36px}
+.ivt-tag{display:inline-block;padding:7px 18px;border-radius:999px;background:var(--ivt-grad);font-size:14px;font-weight:600;letter-spacing:.02em}
+.ivt h2{margin-top:16px;font-size:clamp(30px,5vw,52px);font-weight:700;line-height:1.08;letter-spacing:-.025em}
+.ivt-g{background:var(--ivt-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:.12em}
+.ivt-sub{margin-top:12px;color:var(--ivt-soft);font-size:17px}
+.ivt-stage{position:relative}
+.ivt-track{list-style:none;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 18px;border-radius:var(--ivt-radius)}
+.ivt-track::-webkit-scrollbar{display:none}
+.ivt-track:focus-visible,.ivt button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ivt-card{flex:0 0 min(var(--ivt-card-w),86%);scroll-snap-align:center;display:flex;flex-direction:column;gap:18px;padding:28px 26px;border-radius:var(--ivt-radius);background:var(--ivt-card);border:1px solid var(--ivt-line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(5,0,20,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.ivt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ivt-stars{display:flex;gap:4px}
+.ivt-stars svg{width:20px;height:20px;fill:rgba(255,255,255,.2)}
+.ivt-stars svg.on{fill:var(--ivt-gold)}
+.ivt-pill{max-width:100%;padding:5px 14px;border-radius:999px;border:1px solid var(--ivt-line);background:rgba(255,255,255,.06);font-size:12.5px;font-weight:500;color:var(--ivt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivt-ex{padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);font-size:10.5px;font-weight:600;letter-spacing:.14em}
+.ivt-quote{flex:1;font-size:17px;font-weight:500;line-height:1.55;quotes:none;overflow-wrap:anywhere}
+.ivt-quote:before{content:"";display:block;width:34px;height:4px;border-radius:4px;background:var(--ivt-grad);margin-bottom:16px}
+.ivt-who{display:flex;align-items:center;gap:14px;min-width:0}
+.ivt-av{flex:none;width:52px;height:52px;border-radius:50%;padding:2px;background:var(--ivt-grad)}
+.ivt-av>*{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#1D0B3A;font-size:16px;font-weight:600;letter-spacing:.04em;object-fit:cover}
+.ivt-id{min-width:0}
+.ivt-name{font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.ivt-role{font-size:13.5px;color:var(--ivt-soft);line-height:1.4;overflow-wrap:anywhere}
+.ivt-arrow{position:absolute;top:50%;z-index:2;width:52px;height:52px;margin-top:-34px;border-radius:50%;border:1px solid var(--ivt-line);background:rgba(13,2,32,.82);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s,opacity .2s}
+.ivt-arrow:hover{background:#1D0B3A;transform:scale(1.06)}
+.ivt-arrow[disabled]{opacity:.3;cursor:default;transform:none}
+.ivt-prev{left:-14px}.ivt-next{right:-14px}
+.ivt-dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.ivt-dots button{width:28px;height:28px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.ivt-dots button:before{content:"";width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.3);transition:width .3s,background .3s}
+.ivt-dots button[aria-current="true"]:before{width:22px;background:var(--ivt-grad)}
+.ivt[data-single] .ivt-arrow,.ivt[data-single] .ivt-dots{display:none}
+.ivt[data-single] .ivt-track{justify-content:center}
+/* Wall layout */
+.ivt[data-layout="wall"] .ivt-track{display:block;columns:3 300px;column-gap:20px;overflow:visible;padding:0}
+.ivt[data-layout="wall"] .ivt-card{break-inside:avoid;margin-bottom:20px;width:100%}
+.ivt[data-layout="wall"] .ivt-arrow,.ivt[data-layout="wall"] .ivt-dots{display:none}
+@media (max-width:720px){
+  .ivt{--ivt-pad:52px}
+  .ivt-in{padding:0 16px}
+  .ivt-arrow{display:none}
+  .ivt-card{padding:24px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ivt-track{scroll-behavior:auto}
+  .ivt *{transition:none!important}
+}
+</style>
+
+<script>
+(function () {
+  'use strict';
+  /* ---------------- CONFIG: the only part to edit ---------------- */
+  const CONFIG = {
+    /* Where the testimonials come from. Default: the JSON file next to this page.
+       To read the live, approved rows from the Google Sheet instead, use the
+       Apps Script web app URL with ?action=published, for example:
+       DATA_URL: "https://script.google.com/macros/s/XXXXXXXX/exec?action=published" */
+    DATA_URL: "testimonials.json",
+    /* Entries flagged example:true are placeholders. Set this to false in production. */
+    SHOW_EXAMPLES: true,
+    AUTOPLAY_MS: 6000,   /* 0 turns autoplay off */
+    MAX_ITEMS: 12,
+    /* Used for the schema.org markup. */
+    ORG_NAME: "Invespy",
+    ORG_URL: "https://www.invespy.io"
+  };
+  /* ---------------------------------------------------------------- */
+
+  var root = document.getElementById('invespy-testimonials');
+  if (!root) return;
+  var track = root.querySelector('.ivt-track'), dots = root.querySelector('.ivt-dots');
+  var prev = root.querySelector('.ivt-prev'), next = root.querySelector('.ivt-next');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STAR = 'M12 2.6l2.85 5.9 6.45.9-4.7 4.55 1.15 6.45L12 17.3l-5.75 3.1 1.15-6.45-4.7-4.55 6.45-.9z';
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;   /* textContent only: data is never parsed as HTML */
+    return e;
+  }
+  function txt(v) { return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }
+  function initials(s) {
+    var p = txt(s).split(' ').filter(Boolean);
+    return ((p[0] ? p[0][0] : '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  function safeUrl(u) { u = txt(u); return /^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(u) ? u : ''; }
+
+  function clean(list) {
+    return (Array.isArray(list) ? list : []).map(function (t, i) {
+      t = t || {};
+      var rating = Math.round(Number(t.rating));
+      return {
+        id: txt(t.id) || 't' + i, company: txt(t.company), name: txt(t.name || t.contact), title: txt(t.title || t.jobTitle),
+        project: txt(t.project), rating: rating >= 1 && rating <= 5 ? rating : 5, quote: txt(t.quote),
+        photo: safeUrl(t.photo), date: txt(t.date).slice(0, 10), example: t.example === true || t.example === 'true'
+      };
+    }).filter(function (t) { return t.quote && (CONFIG.SHOW_EXAMPLES || !t.example); }).slice(0, CONFIG.MAX_ITEMS);
+  }
+
+  function card(t) {
+    var li = el('li', 'ivt-card');
+    var top = el('div', 'ivt-top');
+    var stars = el('div', 'ivt-stars');
+    stars.setAttribute('role', 'img');
+    stars.setAttribute('aria-label', t.rating + ' out of 5 stars');
+    for (var i = 1; i <= 5; i++) {
+      var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+      if (i <= t.rating) s.setAttribute('class', 'on');
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', STAR); s.appendChild(p); stars.appendChild(s);
+    }
+    top.appendChild(stars);
+    if (t.example) top.appendChild(el('span', 'ivt-ex', 'EXAMPLE'));
+    else if (t.project) top.appendChild(el('span', 'ivt-pill', t.project));
+    li.appendChild(top);
+    li.appendChild(el('blockquote', 'ivt-quote', t.quote));
+    var who = el('div', 'ivt-who'), av = el('div', 'ivt-av');
+    var label = t.name || t.company;
+    if (t.photo) {
+      var img = el('img');
+      img.loading = 'lazy'; img.decoding = 'async'; img.width = 48; img.height = 48;
+      img.alt = label ? 'Photo of ' + label : '';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { av.replaceChild(el('span', '', initials(label)), img); };
+      img.src = t.photo;
+      av.appendChild(img);
+    } else {
+      var ini = el('span', '', initials(label)); ini.setAttribute('aria-hidden', 'true'); av.appendChild(ini);
+    }
+    who.appendChild(av);
+    var id = el('div', 'ivt-id');
+    id.appendChild(el('div', 'ivt-name', label));
+    var role = t.name ? [t.title, t.company].filter(Boolean).join(', ') : t.title;
+    if (t.example && t.project) role = [role, t.project].filter(Boolean).join(' · ');
+    if (role) id.appendChild(el('div', 'ivt-role', role));
+    who.appendChild(id); li.appendChild(who);
+    return li;
+  }
+
+  /* schema.org Review and AggregateRating, built from real entries only. */
+  function jsonLd(items) {
+    var real = items.filter(function (t) { return !t.example; });
+    var old = document.getElementById('ivt-jsonld');
+    if (old) old.remove();
+    if (!real.length) return;
+    var sum = real.reduce(function (a, t) { return a + t.rating; }, 0);
+    var data = {
+      '@context': 'https://schema.org', '@type': 'Organization', name: CONFIG.ORG_NAME, url: CONFIG.ORG_URL,
+      aggregateRating: { '@type': 'AggregateRating', ratingValue: (sum / real.length).toFixed(1), bestRating: '5', worstRating: '1', reviewCount: String(real.length) },
+      review: real.map(function (t) {
+        var r = {
+          '@type': 'Review', reviewBody: t.quote,
+          reviewRating: { '@type': 'Rating', ratingValue: String(t.rating), bestRating: '5', worstRating: '1' },
+          author: { '@type': 'Person', name: t.name || t.company }
+        };
+        if (t.name && t.title) r.author.jobTitle = t.title;
+        if (t.name && t.company) r.author.worksFor = { '@type': 'Organization', name: t.company };
+        if (/^\d{4}-\d{2}-\d{2}$/.test(t.date)) r.datePublished = t.date;
+        return r;
+      })
+    };
+    var s = document.createElement('script');
+    s.type = 'application/ld+json'; s.id = 'ivt-jsonld';
+    s.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+    document.head.appendChild(s);
+  }
+
+  function start(items) {
+    if (!items.length) return;                 /* nothing to show: the section stays hidden */
+    track.textContent = ''; dots.textContent = '';
+    items.forEach(function (t) { track.appendChild(card(t)); });
+    jsonLd(items);
+    root.hidden = false;
+    if (items.length === 1) root.setAttribute('data-single', '');
+    if (root.getAttribute('data-layout') === 'wall') { track.removeAttribute('tabindex'); return; }
+
+    var cards = Array.prototype.slice.call(track.children), current = 0, paused = false, timer = null;
+    cards.forEach(function (c, i) {
+      var b = el('button'); b.type = 'button';
+      b.setAttribute('aria-label', 'Show testimonial ' + (i + 1) + ' of ' + cards.length);
+      b.addEventListener('click', function () { go(i); });
+      dots.appendChild(b);
+    });
+    function paint() {
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+      prev.disabled = current === 0; next.disabled = current === cards.length - 1;
+    }
+    function go(i) {
+      current = Math.max(0, Math.min(cards.length - 1, i));
+      var c = cards[current];
+      track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+      paint();
+    }
+    prev.addEventListener('click', function () { go(current - 1); });
+    next.addEventListener('click', function () { go(current + 1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    });
+    var raf = 0;
+    track.addEventListener('scroll', function () {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () {
+        var mid = track.scrollLeft + track.clientWidth / 2, best = 0, dist = Infinity;
+        cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+        if (best !== current) { current = best; paint(); }
+      });
+    }, { passive: true });
+    paint();
+
+    /* Autoplay: pauses on hover, focus and touch, and is off for reduced motion. */
+    if (CONFIG.AUTOPLAY_MS > 0 && !reduced && cards.length > 1) {
+      var visible = true;
+      var pause = function () { paused = true; }, resume = function () { paused = false; };
+      root.addEventListener('mouseenter', pause); root.addEventListener('mouseleave', resume);
+      root.addEventListener('focusin', pause); root.addEventListener('focusout', resume);
+      root.addEventListener('touchstart', pause, { passive: true });
+      root.addEventListener('touchend', function () { setTimeout(resume, 4000); }, { passive: true });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
+      }
+      timer = setInterval(function () {
+        if (paused || !visible || document.hidden) return;
+        go(current === cards.length - 1 ? 0 : current + 1);
+      }, CONFIG.AUTOPLAY_MS);
+    }
+  }
+
+  /* Lazy loading: the data is fetched only when the section is about to scroll into view. */
+  var loaded = false;
+  function load() {
+    if (loaded) return; loaded = true;
+    fetch(CONFIG.DATA_URL, { credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { start(clean(Array.isArray(d) ? d : d && d.testimonials)); })
+      .catch(function (err) { if (window.console) console.warn('Invespy testimonials: data could not be loaded.', err); });
+  }
+  root.hidden = true;
+  var marker = document.createElement('div');
+  root.parentNode.insertBefore(marker, root);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); marker.remove(); load(); } }, { rootMargin: '600px' });
+    io.observe(marker);
+  } else { marker.remove(); load(); }
+})();
+</script>
+<!-- ============================================================
+     ... TO HERE. END OF INVESPY TESTIMONIALS BLOCK.
+     ============================================================ -->
+
+</body>
+</html>
