@@ -28,6 +28,10 @@ input:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shadow:0 0 0 3p
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg button{min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:500;cursor:pointer}
 .seg button[aria-checked="true"]{background:var(--grad);border-color:transparent;font-weight:600}
+.toggle{display:flex;align-items:center;gap:12px;margin-top:18px;min-height:44px}
+.toggle input{flex:none;width:24px;height:24px;min-height:0;padding:0;accent-color:#B44BE8;cursor:pointer}
+.toggle label{margin:0;font-size:14.5px;font-weight:600;color:#fff;cursor:pointer}
+.fine.tight{margin-top:4px}
 .out{margin-top:18px}
 .out:first-of-type{margin-top:0}
 .outhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -51,20 +55,21 @@ a{color:#fff}
       <h2>Client details</h2>
       <label for="base">Page address (base URL)</label>
       <input id="base" type="url" value="https://rayankabbani93.github.io/invespy-testimonials/" spellcheck="false">
-      <label for="company">Company (developer)</label>
+      <label for="company">Developer</label>
       <input id="company" type="text" maxlength="70" placeholder="Example Developer">
       <label for="contact">Contact name</label>
       <input id="contact" type="text" maxlength="60" placeholder="Example Client">
-      <label for="project">Project</label>
-      <input id="project" type="text" maxlength="70" placeholder="Example Tower">
-      <label for="title">Job title (optional)</label>
-      <input id="title" type="text" maxlength="60" placeholder="Sales Director">
       <label id="refLabel">Sent by</label>
       <div class="seg" id="ref" role="radiogroup" aria-labelledby="refLabel">
         <button type="button" role="radio" data-ref="joseph" aria-checked="false">Joseph</button>
         <button type="button" role="radio" data-ref="gaelle" aria-checked="false">Gaelle</button>
         <button type="button" role="radio" data-ref="rayan" aria-checked="true">Rayan</button>
       </div>
+      <div class="toggle">
+        <input type="checkbox" id="preset" checked>
+        <label for="preset">Pre-tick answers</label>
+      </div>
+      <p class="fine tight" id="presetNote"></p>
     </div>
 
     <div class="card">
@@ -102,36 +107,39 @@ a{color:#fff}
   function v(id) { return $(id).value.replace(/\s+/g, ' ').trim(); }
 
   function build() {
-    var base = v('base'), company = v('company'), contact = v('contact'), project = v('project'), title = v('title');
+    var base = v('base'), company = v('company'), contact = v('contact'), preset = $('preset').checked;
     var params = [];
     function add(k, val) { if (val) params.push(k + '=' + encodeURIComponent(val)); }
-    add('dev', company); add('name', contact); add('project', project); add('title', title); add('ref', ref);
+    add('dev', company); add('name', contact); add('ref', ref);
+    if (!preset) add('preset', 'none');
     var link = base ? base + (base.indexOf('?') >= 0 ? '&' : '?') + params.join('&') : '';
     var first = contact.split(' ')[0], sender = NAMES[ref];
     var hi = first ? 'Hi ' + first + ',' : 'Hi,';
-    var about = project ? ' with ' + project : '';
 
     $('link').value = link;
     $('open').href = link || '#';
-    $('wa').value = hi + ' it is ' + sender + ' from Invespy. Thank you for trusting us' + about + '. '
+    $('wa').value = hi + ' it is ' + sender + ' from Invespy. Thank you for trusting us. '
       + 'Could you spare one minute to share how it has been so far? It is just a few taps on your phone:\n\n'
       + link + '\n\nThank you, it means a lot to our team.';
-    $('subj').value = 'One minute to share your Invespy experience' + (project ? ' (' + project + ')' : '');
-    $('mail').value = hi + '\n\nThank you for trusting Invespy' + about + '. It is a pleasure working with you'
+    $('subj').value = 'One minute to share your Invespy experience';
+    $('mail').value = hi + '\n\nThank you for trusting Invespy. It is a pleasure working with you'
       + (company ? ' and the ' + company + ' team' : '') + '.\n\n'
       + 'Could you spare one minute to tell us how it has been so far? It is a short form, just a few taps, and it works well on your phone:\n\n'
       + link + '\n\nYour feedback helps us improve, and with your permission we would love to feature your words.\n\n'
       + 'Best Regards,\n' + sender;
 
     var warn = [];
-    if (!company) warn.push('company');
+    if (!company) warn.push('developer');
     if (!contact) warn.push('contact name');
-    if (!project) warn.push('project');
+    $('presetNote').textContent = preset
+      ? 'On: 5 stars, every result, the top 3 liked points and "Absolutely yes" are ticked for the client, who can change any of them. Consent is never ticked.'
+      : 'Off: the link carries preset=none, so the client starts with nothing ticked and no stars selected.';
     $('warn').hidden = !warn.length;
-    $('warn').textContent = warn.length ? 'Still missing: ' + warn.join(', ') + '. The client will be asked to type what is missing.' : '';
+    $('warn').textContent = warn.length ? 'Still missing: ' + warn.join(', ') + '. The client will be asked to type what is missing, and the page opens with the detail fields showing.' : '';
   }
 
-  ['base', 'company', 'contact', 'project', 'title'].forEach(function (id) { $(id).addEventListener('input', build); });
+  ['base', 'company', 'contact'].forEach(function (id) { $(id).addEventListener('input', build); });
+  $('preset').addEventListener('change', build);
   var seg = $('ref'), opts = Array.prototype.slice.call(seg.children);
   function pick(b) {
     ref = b.dataset.ref;

@@ -110,12 +110,12 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
 .chip.off{opacity:.38}
 .big{display:grid;gap:10px}
 .big .chip{width:100%;border-radius:18px;min-height:60px;font-size:16.5px;justify-content:space-between;padding:10px 20px}
-.big .chip small{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.75)}
+.big .chip>span{flex:none;white-space:nowrap}
+.big .chip small{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.75);text-align:right}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .grid2 .chip{border-radius:16px;padding:9px 30px 9px 14px;font-size:14.5px;min-height:60px}
 .grid2 .chip:last-child:nth-child(odd){grid-column:1/-1}
 .grid2 .chip .tick{position:absolute;right:10px;top:50%;margin-top:-8px}
-.row2{margin-top:22px}
 .other{margin-top:14px}
 
 /* Quote step */
@@ -129,10 +129,6 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
 .ghost svg{flex:none}
 .link{min-height:44px;padding:0 6px;font-size:14px;font-weight:500;color:var(--soft);text-decoration:underline;text-underline-offset:3px;border-radius:8px}
 .grow{flex:1}
-.photo{display:flex;align-items:center;gap:14px}
-.avatar{flex:none;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.07) center/cover no-repeat;border:1px dashed rgba(255,255,255,.35);display:grid;place-items:center;color:var(--dim)}
-.avatar.has{border:2px solid #B44BE8}
-.avatar.has svg{display:none}
 .consent{display:flex;gap:14px;align-items:flex-start;margin-top:18px;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;min-height:56px}
 .consent input{position:absolute;opacity:0;width:1px;height:1px}
 .box{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;transition:background .2s,border-color .2s,transform .25s var(--spring)}
@@ -142,7 +138,6 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
 .consent input:focus-visible + .box{outline:2px solid #fff;outline-offset:3px}
 .consent span.t{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.88)}
 .fine{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
-.stack{display:grid;gap:16px;margin-top:18px}
 
 /* Action bar */
 .actions{position:sticky;bottom:0;z-index:3;margin:auto -20px 0;padding:26px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(13,2,32,0) 0,#0D0220 18px)}
@@ -244,8 +239,7 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
         <summary id="whoSum">Not you? Edit details</summary>
         <div class="fields">
           <div class="field"><label for="f-name">Your name</label><input type="text" id="f-name" maxlength="60" autocomplete="name" placeholder="First and last name"></div>
-          <div class="field"><label for="f-company">Company</label><input type="text" id="f-company" maxlength="70" autocomplete="organization" placeholder="Developer name"></div>
-          <div class="field"><label for="f-project">Project <span class="opt">(optional)</span></label><input type="text" id="f-project" maxlength="70" autocomplete="off" placeholder="Project name"></div>
+          <div class="field"><label for="f-company">Developer</label><input type="text" id="f-company" maxlength="70" autocomplete="organization" placeholder="Developer name"></div>
         </div>
       </details>
     </section>
@@ -253,7 +247,7 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
     <!-- Step 2: results -->
     <section class="step" data-step="results" aria-labelledby="h-results" hidden>
       <h2 id="h-results" tabindex="-1">What <span class="g">results</span> did you get?</h2>
-      <p class="sub">Pick everything that applies.</p>
+      <p class="sub" id="resultsSub">Pick everything that applies.</p>
       <div class="card">
         <div class="chips grid2" id="resultsChips" role="group" aria-labelledby="h-results"></div>
         <div class="field other"><label for="f-other">Other <span class="opt">(optional)</span></label><input type="text" id="f-other" maxlength="60" placeholder="Something else, in a few words" autocomplete="off"></div>
@@ -263,22 +257,18 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
     <!-- Step 3: liked -->
     <section class="step" data-step="liked" aria-labelledby="h-liked" hidden>
       <h2 id="h-liked" tabindex="-1">What did you <span class="g">like most?</span></h2>
-      <p class="sub">Pick up to 3.</p>
+      <p class="sub">Pick up to 3. Untick one to swap it for another.</p>
       <div class="card">
         <div class="chips grid2" id="likedChips" role="group" aria-labelledby="h-liked" aria-describedby="likedHint"></div>
         <p class="hint" id="likedHint" aria-live="polite">0 of 3 selected</p>
       </div>
     </section>
 
-    <!-- Step 4: recommend + speed -->
+    <!-- Step 4: recommend -->
     <section class="step" data-step="recommend" aria-labelledby="h-recommend" hidden>
       <h2 id="h-recommend" tabindex="-1">Would you <span class="g">recommend</span> Invespy?</h2>
       <div class="card">
         <div class="big" id="recChips" role="radiogroup" aria-labelledby="h-recommend"></div>
-        <div class="row2">
-          <span class="label" id="l-speed">How quickly did you see results?</span>
-          <div class="chips" id="speedChips" role="radiogroup" aria-labelledby="l-speed"></div>
-        </div>
       </div>
     </section>
 
@@ -297,22 +287,10 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
           </button>
           <button type="button" class="link" id="resetQ">Reset</button>
         </div>
-        <div class="stack">
-          <div class="field"><label for="f-title">Your job title <span class="opt">(optional)</span></label><input type="text" id="f-title" maxlength="60" autocomplete="organization-title" placeholder="For example, Sales Director"></div>
-          <div class="field">
-            <label for="f-photo">Photo or logo <span class="opt">(optional)</span></label>
-            <div class="photo">
-              <div class="avatar" id="avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-3.6 4-5.4 7.5-5.4s6.500 1.800 7.500 5.400"/></svg></div>
-              <input type="file" id="f-photo" class="sr" accept="image/png,image/jpeg,image/webp">
-              <button type="button" class="ghost grow" id="pickPhoto">Add a photo</button>
-              <button type="button" class="link" id="rmPhoto" hidden>Remove</button>
-            </div>
-          </div>
-        </div>
         <label class="consent" for="f-consent">
           <input type="checkbox" id="f-consent">
           <span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>
-          <span class="t">I agree that Invespy may publish this testimonial, my name, company and photo on its website and social media.</span>
+          <span class="t">I agree that Invespy may publish this testimonial, my name and my company name on its website and social media.</span>
         </label>
       </div>
     </section>
@@ -341,7 +319,6 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
           <a class="ghost" id="mailBtn" href="#" hidden>Send by email</a>
           <button type="button" class="ghost" id="jsonBtn">Download my response (JSON)</button>
         </div>
-        <p class="fine" id="mailNote" hidden>The email contains your answers as text. Your photo is not included in the email, only in the download.</p>
       </div>
       <div id="cardZone" hidden>
         <div class="preview"><canvas id="preview" width="1080" height="1350" role="img" aria-label="Preview of your branded testimonial card"></canvas></div>
@@ -393,14 +370,14 @@ const FALLBACK_EMAIL = "";
    Sizes: "portrait" 1080x1350, "square" 1080x1080, "story" 1080x1920.
    The page preview, the download buttons and cards/render_cards.py all
    call this same function, so client and server cards are identical.
-   data: { company, name, title, project, rating, quote, photo, logo, tag, example }
-   (contact, jobTitle and photoDataUrl are accepted as aliases)
+   data: { company, name, rating, quote, example }
+   (developer or dev for company, and contact for name, are accepted as aliases;
+   any other field is ignored)
    ===================================================================== */
 (function () {
   'use strict';
   var SIZES = { portrait: [1080, 1350], square: [1080, 1080], story: [1080, 1920] };
   var FONT = 'Poppins, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif';
-  var images = {};
   var logoPaths = null;
 
   function f(weight, px) { return weight + ' ' + px + 'px ' + FONT; }
@@ -422,32 +399,15 @@ const FALLBACK_EMAIL = "";
     return {
       company: str(d.company || d.developer || d.dev),
       name: str(d.name || d.contact),
-      title: str(d.title || d.jobTitle),
-      project: str(d.project),
       rating: r,
       quote: str(d.quote).replace(/^["“”']+|["“”']+$/g, ''),
-      photo: d.photo || d.photoDataUrl || '',
-      logo: d.logo || '',
-      tag: str(d.tag),
       example: d.example === true || d.example === 'true' || d.example === 'TRUE'
     };
   }
 
-  function loadImage(src) {
-    return new Promise(function (resolve) {
-      if (!src || images[src]) return resolve();
-      var img = new Image();
-      if (!/^data:/i.test(src)) img.crossOrigin = 'anonymous';
-      img.onload = function () { if (img.naturalWidth > 0) images[src] = img; resolve(); };
-      img.onerror = function () { resolve(); };
-      img.src = src;
-    });
-  }
-
-  /* Wait for Poppins and for any photo or logo before drawing. */
-  function ready(data) {
-    var d = normalize(data);
-    var jobs = [loadImage(d.photo), loadImage(d.logo)];
+  /* Wait for Poppins before drawing. */
+  function ready() {
+    var jobs = [];
     if (document.fonts && document.fonts.load) {
       [400, 500, 600, 700].forEach(function (w) {
         jobs.push(document.fonts.load(w + ' 32px Poppins').catch(function () {}));
@@ -607,12 +567,6 @@ const FALLBACK_EMAIL = "";
     return logoPaths;
   }
 
-  function initials(text) {
-    var p = text.split(' ').filter(Boolean);
-    var s = (p[0] ? p[0][0] : '') + (p.length > 1 ? p[p.length - 1][0] : '');
-    return s.toUpperCase();
-  }
-
   function render(data, size) {
     var d = normalize(data);
     var dim = SIZES[size] || SIZES.portrait;
@@ -666,13 +620,7 @@ const FALLBACK_EMAIL = "";
     /* ---- Lockup: developer, small x, Invespy logo ---- */
     var ly = top + 48, x = M;
     var maxDev = CW - 28 - 16 - 28 - 150 - (exW ? exW + 28 : 0);
-    var logoImg = images[d.logo];
-    if (logoImg) {
-      var s = Math.min(Math.min(300, maxDev) / logoImg.naturalWidth, 90 / logoImg.naturalHeight);
-      var lw = logoImg.naturalWidth * s, lh = logoImg.naturalHeight * s;
-      ctx.drawImage(logoImg, x, ly - lh / 2, lw, lh);
-      x += lw;
-    } else if (d.company) {
+    if (d.company) {
       var px = 40;
       ls(ctx, -0.5);
       ctx.fillStyle = '#fff';
@@ -724,54 +672,34 @@ const FALLBACK_EMAIL = "";
     roundRect(ctx, fx, fy - 1, Math.max(0, fEnd - fx), 2, 1); ctx.fill();
     ctx.globalAlpha = 1;
 
-    /* ---- Attribution ---- */
-    var AV = square ? 88 : 96;
-    var attrTop = bottom - 30 - (square ? 38 : 48) - AV, attrMid = attrTop + AV / 2;
+    /* ---- Attribution: short gradient rule, name, then developer ---- */
     var who = d.name || d.company;
-    var line2 = d.name ? [d.title, d.company].filter(Boolean).join(', ') : d.title;
-    var photo = images[d.photo], tx = M;
-    if (who || photo) {
-      var cx = M + AV / 2, R = AV / 2;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(cx, attrMid, R - 5, 0, Math.PI * 2); ctx.closePath();
-      if (photo) {
-        ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
-        var side = Math.min(photo.naturalWidth, photo.naturalHeight);
-        ctx.drawImage(photo, (photo.naturalWidth - side) / 2, (photo.naturalHeight - side) / 2, side, side, cx - R + 5, attrMid - R + 5, AV - 10, AV - 10);
-      } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
-        ctx.font = f(600, 32); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-        ls(ctx, 1);
-        ctx.fillText(initials(who), cx + 0.5, attrMid + 2);
-        ls(ctx, 0);
-        ctx.textAlign = 'left';
-      }
-      ctx.restore();
-      ctx.beginPath(); ctx.arc(cx, attrMid, R - 1.5, 0, Math.PI * 2);
-      ctx.strokeStyle = brand(ctx, M, M + AV); ctx.lineWidth = 3; ctx.stroke();
-      tx = M + AV + 26;
-    }
-    var tw = W - M - tx;
+    var line2 = d.name ? d.company : '';
+    var AH = square ? 104 : 112;
+    var attrTop = bottom - 30 - (square ? 38 : 48) - AH;
     if (who) {
-      var npx = 36;
+      var ay = attrTop + (line2 ? 0 : 40);
+      ctx.fillStyle = brand(ctx, M, M + 76);
+      roundRect(ctx, M, ay, 76, 6, 3); ctx.fill();
+      var npx = square ? 36 : 38;
       ctx.fillStyle = '#fff';
-      do { ctx.font = f(600, npx); npx -= 2; } while (ctx.measureText(who).width > tw && npx >= 26);
-      ctx.fillText(ellipsize(ctx, who, tw), tx, line2 ? attrMid - 19 : attrMid + 2);
+      do { ctx.font = f(600, npx); npx -= 2; } while (ctx.measureText(who).width > CW && npx >= 26);
+      ctx.fillText(ellipsize(ctx, who, CW), M, ay + 50);
       if (line2) {
-        var spx = 25;
-        do { ctx.font = f(400, spx); spx -= 1; } while (ctx.measureText(line2).width > tw && spx >= 20);
+        var spx = 26;
+        do { ctx.font = f(400, spx); spx -= 1; } while (ctx.measureText(line2).width > CW && spx >= 20);
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.fillText(ellipsize(ctx, line2, tw), tx, attrMid + 23);
+        ctx.fillText(ellipsize(ctx, line2, CW), M, ay + 93);
       }
     }
 
-    /* ---- Middle block: pill and stars, quote mark, auto-fitted quote ---- */
-    var gapEdge = square ? 34 : 56;
+    /* ---- Middle block: quote mark with the stars beside it, then the auto-fitted quote ---- */
+    var gapEdge = square ? 40 : 60;
     var y0 = top + 96 + gapEdge, y1 = attrTop - gapEdge;
-    var PILL = 50, SR = square ? 19 : 21, starsW = SR * 2 * 5 + 10 * 4;
-    var gA = square ? 30 : 46, gB = square ? 24 : 34;
+    var SR = square ? 21 : 23, starsW = SR * 2 * 5 + 10 * 4;
+    var gB = square ? 28 : 38;
     var mH = square ? 62 : story ? 84 : 74;
-    var fixed = PILL + gA + mH + gB;
+    var fixed = mH + gB;
     var avail = (y1 - y0) - fixed;
     var maxPx = square ? 46 : story ? 64 : 54, minPx = 24, qpx = maxPx, lines = [], LH = 1.32;
     for (; qpx >= minPx; qpx -= 1) {
@@ -795,21 +723,10 @@ const FALLBACK_EMAIL = "";
     var total = fixed + qH;
     var y = y0 + Math.max(0, ((y1 - y0) - total) * (story ? 0.42 : 0.5));
 
-    /* pill */
-    var pillText = d.tag || d.project || 'Developer testimonial';
-    ctx.font = f(600, 22); ls(ctx, 0.44);
-    pillText = ellipsize(ctx, pillText, CW - starsW - 28 - 48);
-    var pw = ctx.measureText(pillText).width + 48;
-    roundRect(ctx, M, y, pw, PILL, PILL / 2);
-    ctx.fillStyle = brand(ctx, M, M + pw); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.fillText(pillText, M + 24, y + PILL / 2 + 1.5);
-    ls(ctx, 0);
-    /* stars */
+    /* stars, on the same row as the quote mark */
     for (var i = 0; i < 5; i++) {
-      star(ctx, W - M - starsW + SR + i * (SR * 2 + 10), y + PILL / 2, SR - 2, i < d.rating);
+      star(ctx, W - M - starsW + SR + i * (SR * 2 + 10), y + mH / 2, SR - 2, i < d.rating);
     }
-    y += PILL + gA;
     /* opening quote mark in the gradient, drawn as a shape so it never depends on a font */
     ctx.fillStyle = brand(ctx, M, M + mH * 1.5);
     [0, 0.8].forEach(function (off) {
@@ -892,16 +809,11 @@ const FALLBACK_EMAIL = "";
     { id: 'crm', label: 'The developer backend and CRM', frag: 'the developer backend with CRM' }
   ];
   var RECOMMEND = [
-    { id: 'absolutely', label: 'Absolutely', note: 'Without hesitation' },
-    { id: 'yes', label: 'Yes', note: 'I would' },
+    { id: 'absolutely', label: 'Absolutely yes', note: 'Without hesitation' },
     { id: 'maybe', label: 'Maybe', note: 'Not sure yet' }
   ];
-  var SPEED = [
-    { id: 'week', label: 'First week' },
-    { id: 'month', label: 'First month' },
-    { id: 'quarter', label: 'Within 3 months' },
-    { id: 'early', label: 'Still early' }
-  ];
+  /* Answers ticked for the client by default. Add preset=none to the link to start empty. */
+  var DEFAULT_LIKED = ['bdm', 'hub', 'offline'];
   var STAR_LABELS = ['', 'Not what I expected', 'Could be better', 'It was okay', 'Really good', 'Outstanding'];
   var MAX_LIKED = 3, IDEAL_MIN = 120, IDEAL_MAX = 320;
 
@@ -920,46 +832,35 @@ const FALLBACK_EMAIL = "";
   }
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
+  function validIds(list, ids) {
+    var out = [];
+    (Array.isArray(ids) ? ids : []).forEach(function (id) { if (byId(list, id) && out.indexOf(id) < 0) out.push(id); });
+    return out;
+  }
+  /* An answer saved by the older page ("yes") counts as "Absolutely yes". */
+  function recId(v) { return v === 'yes' ? 'absolutely' : byId(RECOMMEND, v) ? v : ''; }
+
   function composeWith(s, v, maxResults) {
-    var items = (s.results || []).map(function (id) { var o = byId(RESULTS, id); return o ? o.frag : ''; }).filter(Boolean);
+    var items = validIds(RESULTS, s.results).map(function (id) { return byId(RESULTS, id).frag; });
     var other = cleanOther(s.other);
-    if (other) items.push(other);
+    /* The client's own words always make it into the sentence, even past the cap. */
+    if (other) items = items.slice(0, Math.max(0, maxResults - 1)).concat(other);
     var R = joinList(items.slice(0, maxResults));
-    var likedItems = (s.liked || []).map(function (id) { var o = byId(LIKED, id); return o ? o.frag : ''; }).filter(Boolean).slice(0, MAX_LIKED);
+    var likedItems = validIds(LIKED, s.liked).slice(0, MAX_LIKED).map(function (id) { return byId(LIKED, id).frag; });
     var L = joinList(likedItems);
-    var P = String(s.project || '').replace(/\s+/g, ' ').trim();
-    var early = s.speed === 'early';
-    var T = { week: 'within the first week', month: 'within the first month', quarter: 'within three months' }[s.speed] || '';
-    var T2 = { week: 'in the very first week', month: 'in the first month', quarter: 'within three months' }[s.speed] || '';
-    var rec = s.recommend, out = [];
+    var rec = recId(s.recommend), out = [];
     if (v === 0) {
-      if (R) out.push(early
-        ? 'It is still early days, and Invespy is already delivering ' + R + (P ? ' for ' + P : '') + '.'
-        : 'Invespy delivered ' + R + (P ? ' for ' + P : ' for us') + (T ? ', and we saw results ' + T : '') + '.');
-      else if (early) out.push('It is still early days with Invespy' + (P ? ' for ' + P : '') + ', and the start has been very positive.');
-      else if (T) out.push('With Invespy, we saw results' + (P ? ' for ' + P : '') + ' ' + T + '.');
-      else out.push('Working with Invespy' + (P ? ' on ' + P : '') + ' has been a great experience for our team.');
+      out.push(R ? 'Invespy delivered ' + R + ' for us.' : 'Working with Invespy has been a great experience for our team.');
       if (L) out.push('What we value most is ' + L + '.');
       if (rec === 'absolutely') out.push('I would absolutely recommend Invespy to any developer.');
-      else if (rec === 'yes') out.push('I would recommend Invespy to other developers.');
     } else if (v === 1) {
-      var joined = P ? 'listed ' + P + ' on' : 'joined';
-      if (R) out.push(early
-        ? 'We are still early in our journey with Invespy, and we already see ' + R + (P ? ' for ' + P : '') + '.'
-        : 'Since we ' + joined + ' Invespy, we have seen ' + R + (T2 ? ', with results showing ' + T2 : '') + '.');
-      else if (early) out.push('We are still early in our journey with Invespy' + (P ? ' on ' + P : '') + ', and the experience has been excellent.');
-      else if (T2) out.push('We ' + joined + ' Invespy and saw results ' + T2 + '.');
-      else out.push('Since we ' + joined + ' Invespy, the experience has been excellent.');
+      out.push(R ? 'Since we joined Invespy, we have seen ' + R + '.' : 'Since we joined Invespy, the experience has been excellent.');
       if (L) out.push(cap(L) + ' stood out for us.');
       if (rec === 'absolutely') out.push('We would recommend Invespy without hesitation.');
-      else if (rec === 'yes') out.push('We are happy to recommend Invespy.');
     } else {
-      var tail = early ? ', and we are only getting started.' : '';
-      if (R) out.push(cap(R) + ': that is what Invespy has given ' + (P || 'us') + (tail || (T ? ', and it started ' + T + '.' : '.')));
-      else out.push('Invespy has been a strong partner for ' + (P || 'our team') + (tail || (T ? ', with results ' + T + '.' : '.')));
+      out.push(R ? cap(R) + ': that is what Invespy has given us.' : 'Invespy has been a strong partner for our team.');
       if (L) out.push((likedItems.length > 1 ? 'The highlights for us are ' : 'The highlight for us is ') + L + '.');
       if (rec === 'absolutely') out.push('Invespy is an easy recommendation for any developer.');
-      else if (rec === 'yes') out.push('I would recommend Invespy to fellow developers.');
     }
     return out.join(' ');
   }
@@ -967,15 +868,9 @@ const FALLBACK_EMAIL = "";
     v = ((v || 0) % 3 + 3) % 3;
     var n = 4, q = composeWith(s, v, n);
     while (q.length > IDEAL_MAX && n > 1) { n--; q = composeWith(s, v, n); }
-    if (q.length > IDEAL_MAX) {
-      /* A very long project name: leave it out of the sentence, it is still on the card tag. */
-      var bare = Object.assign({}, s, { project: '' });
-      n = 4; q = composeWith(bare, v, n);
-      while (q.length > IDEAL_MAX && n > 1) { n--; q = composeWith(bare, v, n); }
-    }
     return q;
   }
-  window.InvespyQuote = { compose: compose, RESULTS: RESULTS, LIKED: LIKED, RECOMMEND: RECOMMEND, SPEED: SPEED };
+  window.InvespyQuote = { compose: compose, RESULTS: RESULTS, LIKED: LIKED, RECOMMEND: RECOMMEND, DEFAULT_LIKED: DEFAULT_LIKED };
 
   /* ---------- URL params ---------- */
   var qs = new URLSearchParams(location.search);
@@ -984,39 +879,52 @@ const FALLBACK_EMAIL = "";
   }
   var DEMO = qs.get('demo') === '1';
   var ref = param('ref', 20).toLowerCase().replace(/[^a-z0-9_-]/g, '');
-  var SIG = [param('dev'), param('name'), param('project'), ref].join('|');
-  var KEY = 'invespy.testimonial.draft.v1';
+  /* Answers are pre-ticked unless the link carries preset=none. Consent is never pre-ticked. */
+  var PRESET = (qs.get('preset') || '').toLowerCase() !== 'none';
+  var SIG = [param('dev'), param('name', 60), ref, PRESET ? '' : 'none'].join('|');
+  /* v2: drafts saved by the older page (v1) are ignored and removed. */
+  var KEY = 'invespy.testimonial.draft.v2';
+  try { localStorage.removeItem('invespy.testimonial.draft.v1'); } catch (e) {}
 
   var state = {
-    step: 'rating', company: param('dev'), contact: param('name', 60), project: param('project'), jobTitle: param('title', 60),
-    rating: 0, results: [], other: '', liked: [], recommend: '', speed: '',
-    quote: '', quoteEdited: false, variant: 0, photo: '', consent: false, feedback: '',
+    step: 'rating', company: param('dev'), contact: param('name', 60),
+    rating: PRESET ? 5 : 0,
+    results: PRESET ? RESULTS.map(function (o) { return o.id; }) : [],
+    other: '',
+    liked: PRESET ? DEFAULT_LIKED.slice() : [],
+    recommend: PRESET ? 'absolutely' : '',
+    quote: '', quoteEdited: false, variant: 0, consent: false, feedback: '',
     done: false, sent: false, payload: null
   };
   if (DEMO) {
     /* Preview mode: EXAMPLE data only, nothing is ever posted or stored. */
     state.company = state.company || 'Example Developer';
     state.contact = state.contact || 'Example Client';
-    state.project = state.project || 'Example Tower';
-    state.jobTitle = state.jobTitle || 'Sales Director';
-    state.rating = 5; state.results = ['leads', 'meetings', 'visibility']; state.liked = ['bdm', 'hub'];
-    state.recommend = 'absolutely'; state.speed = 'month';
     $('demoTag').hidden = false;
   } else {
+    /* A returning visitor keeps their own choices, including the ones they unticked. */
     try {
       var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (saved && saved.sig === SIG && saved.state) {
-        Object.keys(state).forEach(function (k) { if (saved.state[k] !== undefined) state[k] = saved.state[k]; });
+      if (saved && saved.sig === SIG && saved.state && typeof saved.state === 'object') {
+        var st = saved.state;
+        ['step', 'company', 'contact', 'other', 'quote', 'feedback'].forEach(function (k) { if (typeof st[k] === 'string') state[k] = st[k]; });
+        var r = Math.round(Number(st.rating));
+        if (r >= 0 && r <= 5) state.rating = r;
+        if (Array.isArray(st.results)) state.results = validIds(RESULTS, st.results);
+        if (Array.isArray(st.liked)) state.liked = validIds(LIKED, st.liked).slice(0, MAX_LIKED);
+        if (typeof st.recommend === 'string') state.recommend = recId(st.recommend);
+        state.quoteEdited = st.quoteEdited === true;
+        state.variant = [0, 1, 2].indexOf(st.variant) >= 0 ? st.variant : 0;
+        if (st.done === true && st.payload && typeof st.payload === 'object') {
+          state.done = true; state.sent = st.sent === true; state.payload = st.payload;
+        }
+        /* The consent tick is never restored: it has to be given again each visit. */
       }
     } catch (e) {}
   }
   function save() {
     if (DEMO) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ sig: SIG, state: state })); }
-    catch (e) {
-      /* Storage full or blocked: retry without the photo so the answers survive. */
-      try { var lite = Object.assign({}, state, { photo: '' }); lite.payload = null; localStorage.setItem(KEY, JSON.stringify({ sig: SIG, state: lite })); } catch (e2) {}
-    }
+    try { localStorage.setItem(KEY, JSON.stringify({ sig: SIG, state: Object.assign({}, state, { consent: false }) })); } catch (e) {}
   }
   function buzz(ms) { try { if (!reduced && navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
   var toastTimer;
@@ -1096,15 +1004,14 @@ const FALLBACK_EMAIL = "";
     left.innerHTML = TICK; left.appendChild(el('span', '', o.label));
     b.appendChild(left); b.appendChild(el('small', '', o.note));
   });
-  buildRadio($('speedChips'), SPEED, 'speed', function (b, o) { b.innerHTML = TICK; b.appendChild(el('span', '', o.label)); });
 
   /* ---------- Inputs ---------- */
   function bind(id, key, after) {
     var e = $(id); e.value = state[key] || '';
     e.addEventListener('input', function () { state[key] = e.value; if (after) after(); sync(true); });
   }
-  bind('f-name', 'contact'); bind('f-company', 'company'); bind('f-project', 'project');
-  bind('f-other', 'other'); bind('f-title', 'jobTitle'); bind('f-feedback', 'feedback');
+  bind('f-name', 'contact'); bind('f-company', 'company');
+  bind('f-other', 'other'); bind('f-feedback', 'feedback');
   $('f-quote').addEventListener('input', function () { state.quote = this.value; state.quoteEdited = true; grow(); sync(true); });
   $('f-consent').checked = !!state.consent;
   $('f-consent').addEventListener('change', function () { state.consent = this.checked; buzz(10); sync(); });
@@ -1127,33 +1034,6 @@ const FALLBACK_EMAIL = "";
   }
   window.addEventListener('resize', grow);
 
-  /* Photo: client side only. Downscaled to a 400px square JPEG. */
-  $('pickPhoto').addEventListener('click', function () { $('f-photo').click(); });
-  $('f-photo').addEventListener('change', function () {
-    var file = this.files && this.files[0]; this.value = '';
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('Please choose a JPG or PNG image.'); return; }
-    var url = URL.createObjectURL(file), img = new Image();
-    img.onload = function () {
-      var S = 400, c = document.createElement('canvas'); c.width = c.height = S;
-      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
-      var w = img.naturalWidth, h = img.naturalHeight;
-      if (w / h > 1.6) {
-        /* Wide image, most likely a logo: fit it inside with padding. */
-        var k = (S - 56) / w; x.drawImage(img, 28, (S - h * k) / 2, w * k, h * k);
-      } else {
-        var side = Math.min(w, h);
-        x.drawImage(img, (w - side) / 2, (h - side) * (h > w ? 0.25 : 0.5), side, side, 0, 0, S, S);
-      }
-      URL.revokeObjectURL(url);
-      state.photo = c.toDataURL('image/jpeg', 0.86);
-      sync(); toast('Photo added');
-    };
-    img.onerror = function () { URL.revokeObjectURL(url); toast('That image could not be read. Please try another one.'); };
-    img.src = url;
-  });
-  $('rmPhoto').addEventListener('click', function () { state.photo = ''; sync(); $('pickPhoto').focus(); });
-
   /* ---------- Steps ---------- */
   function path() { return state.rating && state.rating <= 3 ? ['rating', 'feedback'] : ['rating', 'results', 'liked', 'recommend', 'quote']; }
   function firstName() { return (state.contact || '').split(' ')[0]; }
@@ -1162,7 +1042,7 @@ const FALLBACK_EMAIL = "";
     var s = state.step;
     if (s === 'rating') {
       if (!state.rating) return 'Tap a star to continue';
-      if (!state.contact.trim() || !state.company.trim()) return 'Please add your name and company';
+      if (!state.contact.trim() || !state.company.trim()) return 'Please add your name and developer';
     }
     if (s === 'results' && !state.results.length && !cleanOther(state.other)) return 'Pick at least one result';
     if (s === 'liked' && !state.liked.length) return 'Pick at least one';
@@ -1179,13 +1059,14 @@ const FALLBACK_EMAIL = "";
     paintRadio($('stars'), 'rating', true);
     paintMulti($('resultsChips'), 'results', 0);
     paintMulti($('likedChips'), 'liked', MAX_LIKED);
-    paintRadio($('recChips'), 'recommend'); paintRadio($('speedChips'), 'speed');
+    paintRadio($('recChips'), 'recommend');
     var sl = $('starLabel');
     sl.textContent = state.rating ? STAR_LABELS[state.rating] : 'Tap a star';
     sl.classList.toggle('none', !state.rating);
     var fn = firstName();
     $('greet').textContent = fn ? 'Hi ' + fn + ', thank you for being with' : 'Thank you for being with';
-    $('greetSub').textContent = 'How has your experience been' + (state.project.trim() ? ' with ' + state.project.trim() : ' so far') + '? It takes less than a minute.';
+    $('resultsSub').textContent = state.results.length === RESULTS.length
+      ? 'We ticked them all for you. Untick anything that does not apply.' : 'Pick everything that applies.';
     var lh = $('likedHint');
     if (!lh.classList.contains('shake')) { lh.textContent = state.liked.length + ' of 3 selected'; lh.classList.toggle('warn', false); }
     /* quote meta */
@@ -1193,11 +1074,6 @@ const FALLBACK_EMAIL = "";
     $('qcount').textContent = n + ' / ' + IDEAL_MAX;
     qm.classList.toggle('good', n >= IDEAL_MIN && n <= IDEAL_MAX); qm.classList.toggle('long', n > IDEAL_MAX);
     $('qhint').textContent = n > IDEAL_MAX ? 'A little long. Shorter quotes fit the card best.' : n >= IDEAL_MIN ? 'Great length' : n ? 'A little more detail makes it stronger.' : '';
-    /* photo */
-    var av = $('avatar'); av.classList.toggle('has', !!state.photo);
-    av.style.backgroundImage = state.photo ? 'url("' + state.photo + '")' : '';
-    $('pickPhoto').textContent = state.photo ? 'Change photo' : 'Add a photo';
-    $('rmPhoto').hidden = !state.photo;
     /* action bar */
     var m = missing(), next = $('next');
     next.disabled = !!m || busy;
@@ -1256,7 +1132,7 @@ const FALLBACK_EMAIL = "";
     var low = state.rating <= 3;
     var results = labels(RESULTS, state.results), other = cleanOther(state.other);
     if (other) results.push('Other: ' + other);
-    var rec = byId(RECOMMEND, state.recommend), sp = byId(SPEED, state.speed);
+    var rec = byId(RECOMMEND, recId(state.recommend));
     var consent = !low && !!state.consent;
     var p = {
       id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
@@ -1264,13 +1140,10 @@ const FALLBACK_EMAIL = "";
       ref: ref,
       company: state.company.trim(),
       contact: state.contact.trim(),
-      jobTitle: state.jobTitle.trim(),
-      project: state.project.trim(),
       rating: state.rating,
       results: low ? [] : results,
       liked: low ? [] : labels(LIKED, state.liked),
       recommend: low || !rec ? '' : rec.label,
-      speed: low || !sp ? '' : sp.label,
       quote: low ? '' : state.quote.trim(),
       consent: consent,
       publishable: !low && consent && state.rating >= 4,
@@ -1278,7 +1151,6 @@ const FALLBACK_EMAIL = "";
       userAgent: navigator.userAgent,
       pageUrl: location.href
     };
-    if (!low && state.photo) p.photoDataUrl = state.photo;
     return p;
   }
 
@@ -1312,7 +1184,7 @@ const FALLBACK_EMAIL = "";
   /* ---------- Thank you ---------- */
   function cardData() {
     var p = state.payload || {};
-    return { company: p.company, name: p.contact, title: p.jobTitle, project: p.project, rating: p.rating, quote: p.quote, photo: p.photoDataUrl || '', example: DEMO };
+    return { company: p.company, name: p.contact, rating: p.rating, quote: p.quote, example: DEMO };
   }
   function slug() {
     return ((state.payload && state.payload.company) || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'card';
@@ -1343,11 +1215,10 @@ const FALLBACK_EMAIL = "";
     if (!state.sent) {
       $('retry').hidden = !ENDPOINT;
       var mail = $('mailBtn'), hasMail = !!FALLBACK_EMAIL;
-      mail.hidden = !hasMail; $('mailNote').hidden = !hasMail || !p.photoDataUrl;
+      mail.hidden = !hasMail;
       if (hasMail) {
-        var lite = Object.assign({}, p); delete lite.photoDataUrl; if (p.photoDataUrl) lite.hasPhoto = true;
         mail.href = 'mailto:' + FALLBACK_EMAIL + '?subject=' + encodeURIComponent((pub ? 'Invespy testimonial' : 'Invespy private feedback') + (p.company ? ' from ' + p.company : ''))
-          + '&body=' + encodeURIComponent('Hello Invespy team,\n\nHere is my response:\n\n' + JSON.stringify(lite, null, 2) + '\n\nBest Regards,\n' + (p.contact || ''));
+          + '&body=' + encodeURIComponent('Hello Invespy team,\n\nHere is my response:\n\n' + JSON.stringify(p, null, 2) + '\n\nBest Regards,\n' + (p.contact || ''));
       }
     }
     /* card preview (only for publishable testimonials) */
@@ -1427,6 +1298,8 @@ const FALLBACK_EMAIL = "";
   }
 
   /* ---------- Start ---------- */
+  /* A personal link (dev and name both given) goes straight to the first question with the
+     details tucked away. Otherwise the two detail fields are open for the visitor to fill in. */
   var needWho = !state.contact || !state.company;
   $('who').open = needWho;
   $('whoSum').textContent = needWho ? 'Tell us who you are' : 'Not you? Edit details';

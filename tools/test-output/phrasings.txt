@@ -1,0 +1,108 @@
+Lint: 24847 combinations x 3 phrasings = 74541 quotes, 0 problems, longest 317 characters.
+
+Readable sample (first block: everything ticked, the default):
+
+results=7 liked=3 rec=absolutely other=none
+  V1 (271) Invespy delivered quality broker leads, booked broker meetings, faster sales and international exposure for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. I would absolutely recommend Invespy to any developer.
+  V2 (271) Since we joined Invespy, we have seen quality broker leads, booked broker meetings, faster sales and international exposure. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us. We would recommend Invespy without hesitation.
+  V3 (283) Quality broker leads, booked broker meetings, faster sales and international exposure: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. Invespy is an easy recommendation for any developer.
+results=0 liked=0 rec=absolutely other=none
+  V1 (117) Working with Invespy has been a great experience for our team. I would absolutely recommend Invespy to any developer.
+  V2 (106) Since we joined Invespy, the experience has been excellent. We would recommend Invespy without hesitation.
+  V3 (100) Invespy has been a strong partner for our team. Invespy is an easy recommendation for any developer.
+results=0 liked=0 rec=maybe other=none
+  V1 ( 62) Working with Invespy has been a great experience for our team.
+  V2 ( 59) Since we joined Invespy, the experience has been excellent.
+  V3 ( 47) Invespy has been a strong partner for our team.
+results=1 liked=1 rec=absolutely other=none
+  V1 (147) Invespy delivered quality broker leads for us. What we value most is the dedicated BDM team. I would absolutely recommend Invespy to any developer.
+  V2 (147) Since we joined Invespy, we have seen quality broker leads. The dedicated BDM team stood out for us. We would recommend Invespy without hesitation.
+  V3 (157) Quality broker leads: that is what Invespy has given us. The highlight for us is the dedicated BDM team. Invespy is an easy recommendation for any developer.
+results=1 liked=1 rec=maybe other=none
+  V1 ( 92) Invespy delivered quality broker leads for us. What we value most is the dedicated BDM team.
+  V2 (100) Since we joined Invespy, we have seen quality broker leads. The dedicated BDM team stood out for us.
+  V3 (104) Quality broker leads: that is what Invespy has given us. The highlight for us is the dedicated BDM team.
+results=2 liked=1 rec=absolutely other=none
+  V1 (174) Invespy delivered quality broker leads and booked broker meetings for us. What we value most is the dedicated BDM team. I would absolutely recommend Invespy to any developer.
+  V2 (174) Since we joined Invespy, we have seen quality broker leads and booked broker meetings. The dedicated BDM team stood out for us. We would recommend Invespy without hesitation.
+  V3 (184) Quality broker leads and booked broker meetings: that is what Invespy has given us. The highlight for us is the dedicated BDM team. Invespy is an easy recommendation for any developer.
+results=2 liked=1 rec=maybe other=none
+  V1 (119) Invespy delivered quality broker leads and booked broker meetings for us. What we value most is the dedicated BDM team.
+  V2 (127) Since we joined Invespy, we have seen quality broker leads and booked broker meetings. The dedicated BDM team stood out for us.
+  V3 (131) Quality broker leads and booked broker meetings: that is what Invespy has given us. The highlight for us is the dedicated BDM team.
+results=1 liked=2 rec=absolutely other=none
+  V1 (176) Invespy delivered quality broker leads for us. What we value most is the dedicated BDM team and the Broker Hub briefings. I would absolutely recommend Invespy to any developer.
+  V2 (176) Since we joined Invespy, we have seen quality broker leads. The dedicated BDM team and the Broker Hub briefings stood out for us. We would recommend Invespy without hesitation.
+  V3 (188) Quality broker leads: that is what Invespy has given us. The highlights for us are the dedicated BDM team and the Broker Hub briefings. Invespy is an easy recommendation for any developer.
+results=1 liked=2 rec=maybe other=none
+  V1 (121) Invespy delivered quality broker leads for us. What we value most is the dedicated BDM team and the Broker Hub briefings.
+  V2 (129) Since we joined Invespy, we have seen quality broker leads. The dedicated BDM team and the Broker Hub briefings stood out for us.
+  V3 (135) Quality broker leads: that is what Invespy has given us. The highlights for us are the dedicated BDM team and the Broker Hub briefings.
+results=3 liked=3 rec=absolutely other=none
+  V1 (247) Invespy delivered quality broker leads, booked broker meetings and faster sales for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. I would absolutely recommend Invespy to any developer.
+  V2 (247) Since we joined Invespy, we have seen quality broker leads, booked broker meetings and faster sales. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us. We would recommend Invespy without hesitation.
+  V3 (259) Quality broker leads, booked broker meetings and faster sales: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. Invespy is an easy recommendation for any developer.
+results=3 liked=3 rec=maybe other=none
+  V1 (192) Invespy delivered quality broker leads, booked broker meetings and faster sales for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads.
+  V2 (200) Since we joined Invespy, we have seen quality broker leads, booked broker meetings and faster sales. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us.
+  V3 (206) Quality broker leads, booked broker meetings and faster sales: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads.
+results=5 liked=3 rec=absolutely other=none
+  V1 (271) Invespy delivered quality broker leads, booked broker meetings, faster sales and international exposure for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. I would absolutely recommend Invespy to any developer.
+  V2 (271) Since we joined Invespy, we have seen quality broker leads, booked broker meetings, faster sales and international exposure. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us. We would recommend Invespy without hesitation.
+  V3 (283) Quality broker leads, booked broker meetings, faster sales and international exposure: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. Invespy is an easy recommendation for any developer.
+results=5 liked=3 rec=maybe other=none
+  V1 (216) Invespy delivered quality broker leads, booked broker meetings, faster sales and international exposure for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads.
+  V2 (224) Since we joined Invespy, we have seen quality broker leads, booked broker meetings, faster sales and international exposure. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us.
+  V3 (230) Quality broker leads, booked broker meetings, faster sales and international exposure: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads.
+results=7 liked=3 rec=absolutely other=none
+  V1 (271) Invespy delivered quality broker leads, booked broker meetings, faster sales and international exposure for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. I would absolutely recommend Invespy to any developer.
+  V2 (271) Since we joined Invespy, we have seen quality broker leads, booked broker meetings, faster sales and international exposure. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us. We would recommend Invespy without hesitation.
+  V3 (283) Quality broker leads, booked broker meetings, faster sales and international exposure: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. Invespy is an easy recommendation for any developer.
+results=7 liked=3 rec=maybe other=none
+  V1 (216) Invespy delivered quality broker leads, booked broker meetings, faster sales and international exposure for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads.
+  V2 (224) Since we joined Invespy, we have seen quality broker leads, booked broker meetings, faster sales and international exposure. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us.
+  V3 (230) Quality broker leads, booked broker meetings, faster sales and international exposure: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads.
+results=0 liked=2 rec=absolutely other=none
+  V1 (192) Working with Invespy has been a great experience for our team. What we value most is the dedicated BDM team and the Broker Hub briefings. I would absolutely recommend Invespy to any developer.
+  V2 (176) Since we joined Invespy, the experience has been excellent. The dedicated BDM team and the Broker Hub briefings stood out for us. We would recommend Invespy without hesitation.
+  V3 (179) Invespy has been a strong partner for our team. The highlights for us are the dedicated BDM team and the Broker Hub briefings. Invespy is an easy recommendation for any developer.
+results=0 liked=2 rec=maybe other=none
+  V1 (137) Working with Invespy has been a great experience for our team. What we value most is the dedicated BDM team and the Broker Hub briefings.
+  V2 (129) Since we joined Invespy, the experience has been excellent. The dedicated BDM team and the Broker Hub briefings stood out for us.
+  V3 (126) Invespy has been a strong partner for our team. The highlights for us are the dedicated BDM team and the Broker Hub briefings.
+results=2 liked=0 rec=absolutely other=none
+  V1 (128) Invespy delivered quality broker leads and booked broker meetings for us. I would absolutely recommend Invespy to any developer.
+  V2 (133) Since we joined Invespy, we have seen quality broker leads and booked broker meetings. We would recommend Invespy without hesitation.
+  V3 (136) Quality broker leads and booked broker meetings: that is what Invespy has given us. Invespy is an easy recommendation for any developer.
+results=2 liked=0 rec=maybe other=none
+  V1 ( 73) Invespy delivered quality broker leads and booked broker meetings for us.
+  V2 ( 86) Since we joined Invespy, we have seen quality broker leads and booked broker meetings.
+  V3 ( 83) Quality broker leads and booked broker meetings: that is what Invespy has given us.
+results=3 liked=3 rec=absolutely other=none
+  V1 (250) Invespy delivered booked broker meetings, faster sales and international exposure for us. What we value most is the Broker Hub briefings, the offline guaranteed leads and the fast response times. I would absolutely recommend Invespy to any developer.
+  V2 (250) Since we joined Invespy, we have seen booked broker meetings, faster sales and international exposure. The Broker Hub briefings, the offline guaranteed leads and the fast response times stood out for us. We would recommend Invespy without hesitation.
+  V3 (262) Booked broker meetings, faster sales and international exposure: that is what Invespy has given us. The highlights for us are the Broker Hub briefings, the offline guaranteed leads and the fast response times. Invespy is an easy recommendation for any developer.
+results=3 liked=3 rec=absolutely other=none
+  V1 (248) Invespy delivered faster sales, international exposure and higher project visibility for us. What we value most is the offline guaranteed leads, the fast response times and the clear reporting. I would absolutely recommend Invespy to any developer.
+  V2 (248) Since we joined Invespy, we have seen faster sales, international exposure and higher project visibility. The offline guaranteed leads, the fast response times and the clear reporting stood out for us. We would recommend Invespy without hesitation.
+  V3 (260) Faster sales, international exposure and higher project visibility: that is what Invespy has given us. The highlights for us are the offline guaranteed leads, the fast response times and the clear reporting. Invespy is an easy recommendation for any developer.
+results=3 liked=3 rec=absolutely other=none
+  V1 (252) Invespy delivered international exposure, higher project visibility and a stronger broker network for us. What we value most is the fast response times, the clear reporting and the easy onboarding. I would absolutely recommend Invespy to any developer.
+  V2 (252) Since we joined Invespy, we have seen international exposure, higher project visibility and a stronger broker network. The fast response times, the clear reporting and the easy onboarding stood out for us. We would recommend Invespy without hesitation.
+  V3 (264) International exposure, higher project visibility and a stronger broker network: that is what Invespy has given us. The highlights for us are the fast response times, the clear reporting and the easy onboarding. Invespy is an easy recommendation for any developer.
+results=3 liked=3 rec=absolutely other=none
+  V1 (258) Invespy delivered higher project visibility, a stronger broker network and lower marketing costs for us. What we value most is the clear reporting, the easy onboarding and the developer backend with CRM. I would absolutely recommend Invespy to any developer.
+  V2 (258) Since we joined Invespy, we have seen higher project visibility, a stronger broker network and lower marketing costs. The clear reporting, the easy onboarding and the developer backend with CRM stood out for us. We would recommend Invespy without hesitation.
+  V3 (270) Higher project visibility, a stronger broker network and lower marketing costs: that is what Invespy has given us. The highlights for us are the clear reporting, the easy onboarding and the developer backend with CRM. Invespy is an easy recommendation for any developer.
+results=3 liked=3 rec=absolutely other=none
+  V1 (256) Invespy delivered a stronger broker network, lower marketing costs and quality broker leads for us. What we value most is the easy onboarding, the developer backend with CRM and the dedicated BDM team. I would absolutely recommend Invespy to any developer.
+  V2 (256) Since we joined Invespy, we have seen a stronger broker network, lower marketing costs and quality broker leads. The easy onboarding, the developer backend with CRM and the dedicated BDM team stood out for us. We would recommend Invespy without hesitation.
+  V3 (268) A stronger broker network, lower marketing costs and quality broker leads: that is what Invespy has given us. The highlights for us are the easy onboarding, the developer backend with CRM and the dedicated BDM team. Invespy is an easy recommendation for any developer.
+results=3 liked=3 rec=absolutely other=none
+  V1 (258) Invespy delivered lower marketing costs, quality broker leads and booked broker meetings for us. What we value most is the developer backend with CRM, the dedicated BDM team and the Broker Hub briefings. I would absolutely recommend Invespy to any developer.
+  V2 (258) Since we joined Invespy, we have seen lower marketing costs, quality broker leads and booked broker meetings. The developer backend with CRM, the dedicated BDM team and the Broker Hub briefings stood out for us. We would recommend Invespy without hesitation.
+  V3 (270) Lower marketing costs, quality broker leads and booked broker meetings: that is what Invespy has given us. The highlights for us are the developer backend with CRM, the dedicated BDM team and the Broker Hub briefings. Invespy is an easy recommendation for any developer.
+results=7 liked=3 rec=absolutely other=More site visits.
+  V1 (265) Invespy delivered quality broker leads, booked broker meetings, faster sales and more site visits for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. I would absolutely recommend Invespy to any developer.
+  V2 (265) Since we joined Invespy, we have seen quality broker leads, booked broker meetings, faster sales and more site visits. The dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads stood out for us. We would recommend Invespy without hesitation.
+  V3 (277) Quality broker leads, booked broker meetings, faster sales and more site visits: that is what Invespy has given us. The highlights for us are the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. Invespy is an easy recommendation for any developer.

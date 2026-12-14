@@ -4,29 +4,23 @@
     "example": true,
     "company": "Example Developer",
     "name": "Example Client",
-    "title": "Sales Director",
-    "project": "Example Tower",
     "rating": 5,
-    "quote": "Invespy delivered quality broker leads, booked broker meetings and higher project visibility for Example Tower, and we saw results within the first month. What we value most is the dedicated BDM team and the Broker Hub briefings. I would absolutely recommend Invespy to any developer."
+    "quote": "Invespy delivered quality broker leads, booked broker meetings, faster sales and international exposure for us. What we value most is the dedicated BDM team, the Broker Hub briefings and the offline guaranteed leads. I would absolutely recommend Invespy to any developer."
   },
   {
     "slug": "sample-properties",
     "example": true,
     "company": "Sample Properties",
     "name": "Sample Person",
-    "title": "Head of Marketing",
-    "project": "Sample Residences",
     "rating": 5,
-    "quote": "Invespy put Sample Residences in front of the right brokers from the very first week."
+    "quote": "Invespy has been a strong partner for our team. The highlight for us is the dedicated BDM team."
   },
   {
     "slug": "demo-developments",
     "example": true,
     "company": "Demo Developments",
     "name": "Demo Contact",
-    "title": "Chief Commercial Officer",
-    "project": "Demo Heights",
     "rating": 4,
-    "quote": "Since we listed Demo Heights on Invespy, we have seen a stronger broker network and international exposure, with results showing in the first month. The clear reporting and the easy onboarding stood out for us. We are happy to recommend Invespy."
+    "quote": "Since we joined Invespy, we have seen a stronger broker network and international exposure. The clear reporting and the easy onboarding stood out for us."
   }
 ]

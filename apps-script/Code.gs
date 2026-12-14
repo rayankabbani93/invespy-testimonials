@@ -19,12 +19,6 @@
 /** Tab that stores the submissions. Created automatically. */
 var SHEET_NAME = 'Testimonials';
 
-/** Drive folder (in the script owner's Drive) where uploaded photos are saved. */
-var PHOTO_FOLDER_NAME = 'Invespy testimonial photos';
-
-/** Set to false to store only a hasPhoto flag and skip saving photos to Drive. */
-var SAVE_PHOTOS = true;
-
 /**
  * Optional email alert on every new submission.
  * Leave empty to keep it off. Example: 'team@example.com' (several addresses: comma separated).
@@ -32,21 +26,18 @@ var SAVE_PHOTOS = true;
 var NOTIFY_EMAIL = '';
 
 /**
- * When an approved testimonial has a photo, the published feed needs a link
- * the website can load. If true, the photo of an APPROVED row is switched to
- * "anyone with the link can view" the first time the feed is requested.
- * Photos of rows that are not approved always stay private.
+ * Column order of the sheet. Do not rename the headers once rows exist.
+ * "company" is the developer and "contact" is the client's name.
+ * Rows are written by position, so start with a fresh tab: do not paste this
+ * version over a tab that was created with a different column list.
  */
-var SHARE_APPROVED_PHOTOS = true;
-
-/** Column order of the sheet. Do not rename the headers once rows exist. */
 var COLUMNS = [
-  'timestamp', 'ref', 'company', 'contact', 'jobTitle', 'project', 'rating',
-  'results', 'liked', 'recommend', 'speed', 'quote', 'consent', 'publishable',
-  'privateFeedback', 'hasPhoto', 'photoUrl', 'approved', 'id', 'userAgent', 'pageUrl'
+  'timestamp', 'ref', 'company', 'contact', 'rating',
+  'results', 'liked', 'recommend', 'quote', 'consent', 'publishable',
+  'privateFeedback', 'approved', 'id', 'userAgent', 'pageUrl'
 ];
 
-var MAX = { short: 120, quote: 600, feedback: 3000, list: 600, url: 500, photo: 400000 };
+var MAX = { short: 120, quote: 600, feedback: 3000, list: 600, url: 500 };
 
 /* ------------------------------ Web app ------------------------------- */
 
@@ -79,31 +70,19 @@ function doPost(e) {
     var id = clean_(data.id, 40) || Utilities.getUuid();
     if (isDuplicate_(sheet, id)) return json_({ ok: true, duplicate: true });
 
-    var photoUrl = '';
-    var hasPhoto = typeof data.photoDataUrl === 'string' && data.photoDataUrl.indexOf('data:image/') === 0;
-    if (hasPhoto && SAVE_PHOTOS && consent) {
-      try { photoUrl = savePhoto_(data.photoDataUrl, id, company); }
-      catch (err) { photoUrl = 'Photo could not be saved: ' + err.message; }
-    }
-
     var record = {
       timestamp: toDate_(data.timestamp),
       ref: clean_(data.ref, 30).toLowerCase(),
       company: company,
       contact: contact,
-      jobTitle: clean_(data.jobTitle, MAX.short),
-      project: clean_(data.project, MAX.short),
       rating: rating,
       results: list_(data.results),
       liked: list_(data.liked),
-      recommend: clean_(data.recommend, 30),
-      speed: clean_(data.speed, 30),
+      recommend: recommend_(data.recommend),
       quote: quote,
       consent: consent,
       publishable: publishable,
       privateFeedback: feedback,
-      hasPhoto: hasPhoto,
-      photoUrl: photoUrl,
       approved: false,
       id: id,
       userAgent: clean_(data.userAgent, MAX.url),
@@ -136,12 +115,11 @@ function doGet(e) {
 }
 
 /**
- * Run this once from the editor (Run > setup). It creates the tab and the
- * photo folder and triggers the Google permission prompt.
+ * Run this once from the editor (Run > setup). It creates the tab and
+ * triggers the Google permission prompt.
  */
 function setup() {
   var sheet = getSheet_();
-  if (SAVE_PHOTOS) getPhotoFolder_();
   if (NOTIFY_EMAIL) MailApp.getRemainingDailyQuota();
   Logger.log('Ready. Tab "' + sheet.getName() + '" has ' + Math.max(0, sheet.getLastRow() - 1) + ' row(s).');
 }
@@ -151,7 +129,7 @@ function setup() {
 /**
  * Rows that are consented, publishable and ticked "approved", newest first,
  * in the exact shape the website embed reads:
- * { id, company, name, title, project, rating, quote, photo, date }
+ * { id, company, name, rating, quote, date }
  * consent and approved are always true here. They are included so that a saved
  * copy of this feed can go straight into cards/render_cards.py --from-json.
  */
@@ -174,11 +152,8 @@ function published_() {
       id: String(get('id') || 'row-' + (r + 1)),
       company: unsafe_(get('company')),
       name: unsafe_(get('contact')),
-      title: unsafe_(get('jobTitle')),
-      project: unsafe_(get('project')),
       rating: Number(get('rating')) || 5,
       quote: quote,
-      photo: publicPhoto_(String(get('photoUrl') || '')),
       consent: true,
       approved: true,
       date: date instanceof Date ? Utilities.formatDate(date, 'Etc/UTC', 'yyyy-MM-dd') : String(date).slice(0, 10)
@@ -186,23 +161,6 @@ function published_() {
   }
   out.reverse();
   return out;
-}
-
-/** Turns the stored Drive link into an image link the website can show. */
-function publicPhoto_(url) {
-  var m = /\/d\/([\w-]{20,})/.exec(url) || /[?&]id=([\w-]{20,})/.exec(url);
-  if (!m) return /^https:\/\//.test(url) ? url : '';
-  if (SHARE_APPROVED_PHOTOS) {
-    try {
-      var file = DriveApp.getFileById(m[1]);
-      if (file.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) {
-        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      }
-    } catch (err) { return ''; }
-  } else {
-    return '';
-  }
-  return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
 }
 
 /* ------------------------------ Helpers ------------------------------- */
@@ -231,23 +189,6 @@ function getSheet_() {
   return sheet;
 }
 
-function getPhotoFolder_() {
-  var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER_NAME);
-}
-
-/** Saves a data URL (JPEG or PNG) as a private Drive file and returns its link. */
-function savePhoto_(dataUrl, id, company) {
-  if (dataUrl.length > MAX.photo) throw new Error('photo too large');
-  var m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+\/=]+)$/.exec(dataUrl);
-  if (!m) throw new Error('unsupported image');
-  var ext = m[1] === 'image/png' ? 'png' : m[1] === 'image/webp' ? 'webp' : 'jpg';
-  var name = (clean_(company, 40).replace(/[^\w ]+/g, '').trim() || 'photo') + ' ' + id + '.' + ext;
-  var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name);
-  var file = getPhotoFolder_().createFile(blob);
-  return file.getUrl();
-}
-
 function isDuplicate_(sheet, id) {
   var last = sheet.getLastRow();
   if (last < 2) return false;
@@ -266,7 +207,6 @@ function notify_(record) {
       kind + ' from ' + (record.contact || 'someone') + (record.company ? ' at ' + record.company : ''),
       '',
       'Rating: ' + record.rating + ' of 5',
-      'Project: ' + (record.project || 'not given'),
       'Sent by link of: ' + (record.ref || 'not given'),
       '',
       record.publishable || record.quote ? 'Quote: ' + record.quote : 'Feedback: ' + (record.privateFeedback || 'none'),
@@ -282,6 +222,14 @@ function notify_(record) {
 function clean_(value, max) {
   if (value === null || value === undefined) return '';
   return String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+/** Only the two answers the form offers are stored. An older "Yes" counts as "Absolutely yes". */
+function recommend_(value) {
+  var s = clean_(value, 30).toLowerCase();
+  if (s === 'maybe') return 'Maybe';
+  if (s === 'absolutely yes' || s === 'absolutely' || s === 'yes') return 'Absolutely yes';
+  return '';
 }
 
 function list_(value) {

@@ -65,20 +65,16 @@
 .ivt-track::-webkit-scrollbar{display:none}
 .ivt-track:focus-visible,.ivt button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ivt-card{flex:0 0 min(var(--ivt-card-w),86%);scroll-snap-align:center;display:flex;flex-direction:column;gap:18px;padding:28px 26px;border-radius:var(--ivt-radius);background:var(--ivt-card);border:1px solid var(--ivt-line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(5,0,20,.35),inset 0 1px 0 rgba(255,255,255,.06)}
-.ivt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ivt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:26px}
 .ivt-stars{display:flex;gap:4px}
 .ivt-stars svg{width:20px;height:20px;fill:rgba(255,255,255,.2)}
 .ivt-stars svg.on{fill:var(--ivt-gold)}
-.ivt-pill{max-width:100%;padding:5px 14px;border-radius:999px;border:1px solid var(--ivt-line);background:rgba(255,255,255,.06);font-size:12.5px;font-weight:500;color:var(--ivt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ivt-ex{padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);font-size:10.5px;font-weight:600;letter-spacing:.14em}
 .ivt-quote{flex:1;font-size:17px;font-weight:500;line-height:1.55;quotes:none;overflow-wrap:anywhere}
 .ivt-quote:before{content:"";display:block;width:34px;height:4px;border-radius:4px;background:var(--ivt-grad);margin-bottom:16px}
-.ivt-who{display:flex;align-items:center;gap:14px;min-width:0}
-.ivt-av{flex:none;width:52px;height:52px;border-radius:50%;padding:2px;background:var(--ivt-grad)}
-.ivt-av>*{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#1D0B3A;font-size:16px;font-weight:600;letter-spacing:.04em;object-fit:cover}
-.ivt-id{min-width:0}
+.ivt-who{min-width:0;padding-top:16px;border-top:1px solid var(--ivt-line)}
 .ivt-name{font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.ivt-role{font-size:13.5px;color:var(--ivt-soft);line-height:1.4;overflow-wrap:anywhere}
+.ivt-role{margin-top:2px;font-size:13.5px;color:var(--ivt-soft);line-height:1.4;overflow-wrap:anywhere}
 .ivt-arrow{position:absolute;top:50%;z-index:2;width:52px;height:52px;margin-top:-34px;border-radius:50%;border:1px solid var(--ivt-line);background:rgba(13,2,32,.82);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s,opacity .2s}
 .ivt-arrow:hover{background:#1D0B3A;transform:scale(1.06)}
 .ivt-arrow[disabled]{opacity:.3;cursor:default;transform:none}
@@ -139,20 +135,15 @@
     return e;
   }
   function txt(v) { return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }
-  function initials(s) {
-    var p = txt(s).split(' ').filter(Boolean);
-    return ((p[0] ? p[0][0] : '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-  }
-  function safeUrl(u) { u = txt(u); return /^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(u) ? u : ''; }
 
   function clean(list) {
     return (Array.isArray(list) ? list : []).map(function (t, i) {
       t = t || {};
       var rating = Math.round(Number(t.rating));
       return {
-        id: txt(t.id) || 't' + i, company: txt(t.company), name: txt(t.name || t.contact), title: txt(t.title || t.jobTitle),
-        project: txt(t.project), rating: rating >= 1 && rating <= 5 ? rating : 5, quote: txt(t.quote),
-        photo: safeUrl(t.photo), date: txt(t.date).slice(0, 10), example: t.example === true || t.example === 'true'
+        id: txt(t.id) || 't' + i, company: txt(t.company || t.developer), name: txt(t.name || t.contact),
+        rating: rating >= 1 && rating <= 5 ? rating : 5, quote: txt(t.quote),
+        date: txt(t.date).slice(0, 10), example: t.example === true || t.example === 'true'
       };
     }).filter(function (t) { return t.quote && (CONFIG.SHOW_EXAMPLES || !t.example); }).slice(0, CONFIG.MAX_ITEMS);
   }
@@ -172,29 +163,13 @@
     }
     top.appendChild(stars);
     if (t.example) top.appendChild(el('span', 'ivt-ex', 'EXAMPLE'));
-    else if (t.project) top.appendChild(el('span', 'ivt-pill', t.project));
     li.appendChild(top);
     li.appendChild(el('blockquote', 'ivt-quote', t.quote));
-    var who = el('div', 'ivt-who'), av = el('div', 'ivt-av');
-    var label = t.name || t.company;
-    if (t.photo) {
-      var img = el('img');
-      img.loading = 'lazy'; img.decoding = 'async'; img.width = 48; img.height = 48;
-      img.alt = label ? 'Photo of ' + label : '';
-      img.referrerPolicy = 'no-referrer';
-      img.onerror = function () { av.replaceChild(el('span', '', initials(label)), img); };
-      img.src = t.photo;
-      av.appendChild(img);
-    } else {
-      var ini = el('span', '', initials(label)); ini.setAttribute('aria-hidden', 'true'); av.appendChild(ini);
-    }
-    who.appendChild(av);
-    var id = el('div', 'ivt-id');
-    id.appendChild(el('div', 'ivt-name', label));
-    var role = t.name ? [t.title, t.company].filter(Boolean).join(', ') : t.title;
-    if (t.example && t.project) role = [role, t.project].filter(Boolean).join(' · ');
-    if (role) id.appendChild(el('div', 'ivt-role', role));
-    who.appendChild(id); li.appendChild(who);
+    /* Name on the first line, developer on the second. */
+    var who = el('div', 'ivt-who');
+    who.appendChild(el('div', 'ivt-name', t.name || t.company));
+    if (t.name && t.company) who.appendChild(el('div', 'ivt-role', t.company));
+    li.appendChild(who);
     return li;
   }
 
@@ -214,7 +189,6 @@
           reviewRating: { '@type': 'Rating', ratingValue: String(t.rating), bestRating: '5', worstRating: '1' },
           author: { '@type': 'Person', name: t.name || t.company }
         };
-        if (t.name && t.title) r.author.jobTitle = t.title;
         if (t.name && t.company) r.author.worksFor = { '@type': 'Organization', name: t.company };
         if (/^\d{4}-\d{2}-\d{2}$/.test(t.date)) r.datePublished = t.date;
         return r;

@@ -1,17 +1,23 @@
 # Invespy testimonials
 
-A one-minute, mobile-first testimonial form for developers on a paid Invespy subscription. Each client gets a personal link, taps through five short steps, and receives a branded card to download. Responses land in a Google Sheet. Approved ones feed the website section and the Instagram cards.
+A one-minute, mobile-first testimonial form for developers on a paid Invespy subscription. Each client gets a personal link that opens straight on the first question with the answers already ticked, taps through five short steps, and receives a branded card to download. Responses land in a Google Sheet. Approved ones feed the website section and the Instagram cards.
 
 Nothing here is live yet. Nothing was deployed, published or sent. Hosting and publishing are your call.
 
 ## What the client sees
 
-1. A greeting with their name and a 1 to 5 star rating.
-2. "What results did you get?" (tap chips, optional short text).
-3. "What did you like most?" (up to 3 chips).
-4. "Would you recommend Invespy?" and "How quickly did you see results?".
-5. A ready-written quote built from their answers. They can edit it, tap "Make it sound different" for two other versions, add a job title and a photo, tick the consent box and submit.
+A personal link (with both `dev` and `name`) goes straight into the experience. There is no intro screen and no start button: the page lands on the first question, greets the client by first name, and the answers are already ticked. A happy client only taps Continue four times, ticks the consent box and submits.
+
+1. "Hi Sara, thank you for being with Invespy" and a 1 to 5 star rating. 5 stars are pre-selected.
+2. "What results did you get?" (chips, optional short text). All chips are pre-ticked.
+3. "What did you like most?" (up to 3 chips). The top three are pre-ticked: Dedicated BDM team, Broker Hub briefings, Offline guaranteed leads. Unticking one frees a slot for another.
+4. "Would you recommend Invespy?" with two answers: "Absolutely yes" (pre-selected) and "Maybe".
+5. A ready-written quote built from their answers. They can edit it, tap "Make it sound different" for two other versions, tick the consent box and submit.
 6. A thank-you screen with their branded card: portrait 1080x1350, square 1080x1080, story 1080x1920, and a Share button on phones that support it.
+
+The client can untick or change every pre-ticked answer. The consent box is never pre-ticked. The only identity fields are "Your name" and "Developer". With a personal link they sit collapsed under "Not you? Edit details". If the link has no parameters, or only one of the two, the two fields are shown open so the visitor can fill them in.
+
+The quote names at most four results, in the order shown, so it stays short enough for the card. Text typed under "Other" always makes it into the quote. "Absolutely yes" adds a recommendation sentence. "Maybe" adds none.
 
 Ratings of 1 to 3 stars never produce a public quote. Those clients see "Thank you for being honest" and a private feedback box instead. Their response is stored with `publishable = false` and no card is offered.
 
@@ -21,15 +27,19 @@ Ratings of 1 to 3 stars never produce a public quote. Those clients see "Thank y
 Create a new, empty Google Sheet in the Google account that should own the data. Name it, for example, "Invespy testimonials". You do not need to add any columns.
 
 ### 2. Paste the script
-In the sheet, open **Extensions > Apps Script**. Delete the sample code, paste the whole content of `apps-script/Code.gs`, and save. Then choose the function **setup** in the toolbar and press **Run** once. Google asks for permission (Sheets, and Drive for the photo folder): accept. This creates the "Testimonials" tab with its header row.
+In the sheet, open **Extensions > Apps Script**. Delete the sample code, paste the whole content of `apps-script/Code.gs`, and save. Then choose the function **setup** in the toolbar and press **Run** once. Google asks for permission to edit the sheet: accept. This creates the "Testimonials" tab with its header row. The script does not use Google Drive.
 
-Optional settings at the top of `Code.gs`:
+The tab has these columns, in this order:
+
+`timestamp`, `ref`, `company`, `contact`, `rating`, `results`, `liked`, `recommend`, `quote`, `consent`, `publishable`, `privateFeedback`, `approved`, `id`, `userAgent`, `pageUrl`
+
+`company` is the developer and `contact` is the client's name. `recommend` is "Absolutely yes" or "Maybe". Rows are written by position, so use a fresh sheet (or a fresh tab) for this version. Do not paste it over a "Testimonials" tab that an earlier version of the script created with more columns.
+
+One optional setting at the top of `Code.gs`:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `NOTIFY_EMAIL` | empty (off) | Put an address here to get an email on every new response. |
-| `SAVE_PHOTOS` | `true` | Saves uploaded photos to a Drive folder named "Invespy testimonial photos". |
-| `SHARE_APPROVED_PHOTOS` | `true` | Makes the photo of an approved row viewable by link, so the website can show it. |
 
 ### 3. Deploy as a web app
 **Deploy > New deployment > Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Press Deploy and copy the web app URL. It ends with `/exec`. Open that URL in a browser: you should see `Invespy testimonials endpoint is live`.
@@ -49,24 +59,28 @@ Then host the folder on any static host. With GitHub Pages: create a repository 
 Send yourself a test first: open the page with `?demo=1` to preview with EXAMPLE data (nothing is sent), then open it without `demo` and submit one real test row. Delete that row from the sheet afterwards.
 
 ### 5. Create personal links
-Open `link-builder.html` in a browser. Type the company, contact, project and job title, pick who is sending (Joseph, Gaelle or Rayan), and copy the link, the WhatsApp message or the email text. The builder sends nothing by itself.
+Open `link-builder.html` in a browser. Type the developer and the contact name, pick who is sending (Joseph, Gaelle or Rayan), and copy the link, the WhatsApp message or the email text. The builder sends nothing by itself.
+
+The "Pre-tick answers" switch is on by default. Turn it off to add `preset=none` to the link, for a client who should start from an empty form.
 
 Links are plain URL parameters, so you can also write them by hand:
 
 | Parameter | Meaning | Example |
 | --- | --- | --- |
-| `dev` | Company (developer) | `dev=Example%20Developer` |
+| `dev` | Developer (the company) | `dev=Example%20Developer` |
 | `name` | Contact name | `name=Sara%20Example` |
-| `project` | Project | `project=Example%20Tower` |
-| `title` | Job title (optional) | `title=Sales%20Director` |
 | `ref` | Who sent the link | `ref=joseph`, `ref=gaelle` or `ref=rayan` |
+| `preset` | `preset=none` starts with nothing ticked and no stars selected | `preset=none` |
 | `demo` | Preview with EXAMPLE data, never posts | `demo=1` |
 
-Example link:
+Example links:
 
 ```
-https://rayankabbani93.github.io/invespy-testimonials/?dev=Example%20Developer&name=Sara%20Example&project=Example%20Tower&title=Sales%20Director&ref=joseph
+https://rayankabbani93.github.io/invespy-testimonials/?dev=Example%20Developer&name=Sara%20Example&ref=joseph
+https://rayankabbani93.github.io/invespy-testimonials/?dev=Example%20Developer&name=Sara%20Example&ref=joseph&preset=none
 ```
+
+Any other parameter is ignored, so an older link that still carries `project=` or `title=` keeps working.
 
 | Sender | Add to the link |
 | --- | --- |
@@ -74,7 +88,19 @@ https://rayankabbani93.github.io/invespy-testimonials/?dev=Example%20Developer&n
 | Gaelle | `&ref=gaelle` |
 | Rayan | `&ref=rayan` |
 
-If a parameter is missing, the client simply sees a small field to type it. Prefilled details can be corrected under "Not you? Edit details".
+If `dev` or `name` is missing, the page opens with the "Your name" and "Developer" fields showing, and Continue waits until both are filled. Prefilled details can be corrected under "Not you? Edit details".
+
+### Pre-ticked answers
+
+| Question | Default | With `preset=none` |
+| --- | --- | --- |
+| Rating | 5 stars | No stars, a tap is needed |
+| Results | All chips ticked | Nothing ticked |
+| Liked most | Dedicated BDM team, Broker Hub briefings, Offline guaranteed leads | Nothing ticked |
+| Recommend | "Absolutely yes" | Nothing selected |
+| Consent | Never ticked | Never ticked |
+
+A client who changes the rating to 1, 2 or 3 stars goes to the private feedback path, and none of the pre-ticked answers are sent. A client who comes back to the same link on the same phone finds their own choices again, including the ones they unticked. The consent box is the exception: it always starts unticked.
 
 ## Approve and publish a testimonial
 
@@ -109,18 +135,18 @@ The script uses the same drawing code as the page, so the PNGs match what the cl
 /workspace/.venv-pw/bin/python cards/render_cards.py --from-json submissions.csv --approved-only
 ```
 
-Photos: the client's photo appears on the card once the row is approved and the published feed has been opened at least once, because that is the moment the photo becomes viewable by link. Before that, the card is rendered with initials instead and the script prints a note.
+A card shows the developer next to the Invespy logo at the top, the star rating, the quote, and then the client's name with the developer on the line below. There is no photo and no logo upload.
 
-Useful options: `--approved-only` (also require the approved tick, recommended), `--sizes portrait,square,story`, `--only <slug>`, `--out <folder>`. Rows without consent, without a quote or marked not publishable are always skipped. To put a developer's real logo in the top left instead of the name, add a `logo` column with a path or URL to a white or transparent logo file. Cards never show prices.
+Useful options: `--approved-only` (also require the approved tick, recommended), `--sizes portrait,square,story`, `--only <slug>`, `--out <folder>`. Rows without consent, without a quote or marked not publishable are always skipped. Cards never show prices.
 
 ## Privacy and consent
 
-- The consent box is unticked by default and Submit stays disabled until it is ticked. The wording is: "I agree that Invespy may publish this testimonial, my name, company and photo on its website and social media."
+- The consent box is unticked by default and Submit stays disabled until it is ticked. It is never pre-ticked, not by the defaults and not when a saved draft is restored. The wording is: "I agree that Invespy may publish this testimonial, my name and my company name on its website and social media."
 - 1 to 3 star feedback is private, needs no consent and is never rendered as a card or returned by the published feed.
-- The photo is resized in the browser to a 400 pixel square before it is sent. Photos are stored privately in your Drive. Only when you tick **approved** does the photo become viewable by link.
+- The form collects no photo and no file. The script stores nothing outside the sheet.
 - The form stores the answers in the browser (localStorage) so a refresh does not lose them. It sets no cookies and loads no trackers. The only outside request is the Poppins font from Google Fonts.
 - The web app records the browser user agent and the page URL with each row, for troubleshooting.
-- If a client asks to withdraw, untick `approved` (or delete the row) and delete the photo file from the Drive folder.
+- If a client asks to withdraw, untick `approved` (or delete the row).
 - A hidden trap field filters basic spam bots. The script also ignores duplicate submissions.
 
 ## Fallback: what happens when sending fails
@@ -128,7 +154,7 @@ Useful options: `--approved-only` (also require the approved tick, recommended),
 If `ENDPOINT` is empty, the phone is offline or the request fails, the client still reaches the thank-you screen and sees "One last step" with:
 
 - **Try sending again** (when an endpoint is set),
-- **Send by email** (only if `FALLBACK_EMAIL` is set; the answers go in the email body, without the photo),
+- **Send by email** (only if `FALLBACK_EMAIL` is set; the answers go in the email body),
 - **Download my response (JSON)**.
 
 The response also stays saved in the browser, so a refresh shows the same screen again. A downloaded JSON file can be rendered directly: `render_cards.py --from-json response.json`.
@@ -146,7 +172,7 @@ The response also stays saved in the browser, so a refresh shows the same screen
 | `embed/testimonials-embed.html` | Website section (carousel or wall) with review markup. |
 | `embed/testimonials.json` | Three EXAMPLE entries for the section. |
 | `embed/README.md` | Notes for the website team. |
-| `screenshots/` | Each step on a phone, plus two desktop views. |
+| `screenshots/` | Each step on a phone, two desktop views and the link builder. |
 | `tools/shoot_steps.py` | Recreates the screenshots. |
 | `tools/test_edge.py` | Edge-case tests. Results in `tools/test-output/`. |
 | `TESTING.md` | What was tested and the results. |
@@ -155,6 +181,6 @@ The response also stays saved in the browser, so a refresh shows the same screen
 
 - All sample content is marked EXAMPLE and uses placeholder names. Sample cards carry an EXAMPLE tag and the line "Sample data, not a real testimonial". Real cards carry neither.
 - The form posts in a way that needs no special server settings, which also means the browser cannot read the server's reply. The page treats "request left the phone" as sent. Check the sheet after the first real submission.
-- The uploaded image is shown as the round picture next to the name. A wide logo is fitted inside the circle on a white background.
+- The answers are pre-ticked to make the form quick, but the client still has to tick the consent box and press Submit themselves, and can change anything first.
+- Because every result is ticked by default and the quote names four at most, unticking the fifth, sixth or seventh result does not change the wording. The sheet still records exactly what was left ticked.
 - In some in-app browsers (for example the one inside WhatsApp) the download buttons may do nothing. The Share button works there on most phones, and "Open in browser" always works.
-- Drive photo links can be slow or blocked on some networks. For the website, the safest option is to upload the approved photo to the website's own media library and put that address in the `photoUrl` cell.

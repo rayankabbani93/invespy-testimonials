@@ -3,9 +3,12 @@
 
 Run with: /workspace/.venv-pw/bin/python tools/shoot_steps.py
 
-Uses ?demo=1 (EXAMPLE data, nothing is ever posted) plus prefilled params.
+Uses ?demo=1 (EXAMPLE data, nothing is ever posted) plus a personal link (dev and name).
+Nothing is tapped except Continue and the consent box, so every shot shows the
+pre-ticked defaults exactly as a client sees them.
 Mobile shots: 390x844 at 2x with a mobile user agent and touch.
 Desktop shots: 1280x800 for the first step and the thank-you screen.
+The link builder is captured too (desktop, EXAMPLE names).
 """
 import sys
 from pathlib import Path
@@ -14,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "screenshots"
-PARAMS = "?demo=1&dev=Example%20Developer&name=Sara%20Example&project=Example%20Tower&title=Sales%20Director&ref=rayan"
+PARAMS = "?demo=1&dev=Example%20Developer&name=Sara%20Example&ref=rayan"
 URL = (ROOT / "index.html").as_uri() + PARAMS
 MOBILE_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
              "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
@@ -28,13 +31,6 @@ def press(page, selector, mobile):
     loc = page.locator(selector)
     loc.scroll_into_view_if_needed()
     loc.tap() if mobile else loc.click()
-
-
-def ensure_on(page, selector, mobile):
-    """Tap a chip only if it is not selected yet."""
-    loc = page.locator(selector)
-    if loc.get_attribute("aria-pressed") != "true" and loc.get_attribute("aria-checked") != "true":
-        press(page, selector, mobile)
 
 
 def run(page, mobile, shots, errors):
@@ -51,33 +47,22 @@ def run(page, mobile, shots, errors):
             page.screenshot(path=str(OUT / shots[name]))
             print(OUT / shots[name])
 
-    # Step 1: rating
-    press(page, '#stars [data-id="5"]', mobile)
-    settle(page)
+    # Step 1: rating. This is the landing screen: 5 stars are already selected.
     shot("rating")
     press(page, "#next", mobile)
     settle(page)
 
     # Step 2: results
-    for cid in ("leads", "meetings", "visibility"):
-        ensure_on(page, '#resultsChips [data-id="%s"]' % cid, mobile)
-    settle(page, 350)
     shot("results")
     press(page, "#next", mobile)
     settle(page)
 
     # Step 3: liked
-    for cid in ("bdm", "hub"):
-        ensure_on(page, '#likedChips [data-id="%s"]' % cid, mobile)
-    settle(page, 350)
     shot("liked")
     press(page, "#next", mobile)
     settle(page)
 
-    # Step 4: recommend and speed
-    ensure_on(page, '#recChips [data-id="absolutely"]', mobile)
-    ensure_on(page, '#speedChips [data-id="month"]', mobile)
-    settle(page, 350)
+    # Step 4: recommend
     shot("recommend")
     press(page, "#next", mobile)
     settle(page)
@@ -128,6 +113,19 @@ def main() -> int:
                 "rating": "07-desktop-welcome-rating.png",
                 "done": "08-desktop-thank-you.png",
             }, errors)
+            ctx.close()
+
+            # Link builder (EXAMPLE names, nothing is sent from that page)
+            ctx = browser.new_context(viewport={"width": 1180, "height": 900}, device_scale_factor=1)
+            page = ctx.new_page()
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.goto((ROOT / "link-builder.html").as_uri(), wait_until="domcontentloaded")
+            page.wait_for_function("document.fonts.status === 'loaded'")
+            page.fill("#company", "Example Developer")
+            page.fill("#contact", "Sara Example")
+            settle(page, 400)
+            page.screenshot(path=str(OUT / "09-link-builder.png"), full_page=True)
+            print(OUT / "09-link-builder.png")
             ctx.close()
         finally:
             browser.close()

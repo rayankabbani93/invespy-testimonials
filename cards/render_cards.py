@@ -21,10 +21,8 @@ import argparse
 import base64
 import csv
 import json
-import mimetypes
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -57,51 +55,18 @@ def pick(row: dict, *names):
     return ""
 
 
-def to_data_url(src: str, base: Path) -> str:
-    """Turn a local path or a URL into a data URL so the canvas is never tainted."""
-    src = str(src or "").strip()
-    if not src:
-        return ""
-    if src.startswith("data:"):
-        return src
-    # A Google Drive viewer link is a web page, not an image. Ask Drive for the image instead.
-    # This only works once the file is shared by link, which happens when the row is approved.
-    drive = re.search(r"drive\.google\.com/(?:file/d/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})", src)
-    if drive:
-        src = "https://drive.google.com/thumbnail?id=%s&sz=w400" % drive.group(1)
-    try:
-        if re.match(r"^https?://", src):
-            req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = resp.read()
-                mime = resp.headers.get_content_type() or "image/jpeg"
-        else:
-            path = Path(src)
-            if not path.is_absolute():
-                path = base / path
-            raw = path.read_bytes()
-            mime = mimetypes.guess_type(str(path))[0] or "image/png"
-        if not mime.startswith("image/"):
-            raise ValueError("not an image (%s)" % mime)
-        return "data:%s;base64,%s" % (mime, base64.b64encode(raw).decode("ascii"))
-    except Exception as exc:  # the card still renders, just without the image
-        print("  note: image skipped (%s): %s" % (exc, src[:80]), file=sys.stderr)
-        return ""
+def normalize(row: dict) -> dict:
+    """Accepts the sheet columns, the payload shape or the embed shape.
 
-
-def normalize(row: dict, base: Path) -> dict:
-    """Accepts the sheet columns, the payload shape or the embed shape."""
+    A card carries the developer, the name, the rating and the quote. Any other
+    column in an export is ignored.
+    """
     return {
         "slug": pick(row, "slug"),
         "company": pick(row, "company", "developer", "dev"),
         "name": pick(row, "name", "contact"),
-        "title": pick(row, "title", "jobTitle"),
-        "project": pick(row, "project"),
         "rating": pick(row, "rating") or 5,
         "quote": pick(row, "quote"),
-        "tag": pick(row, "tag"),
-        "photo": to_data_url(pick(row, "photo", "photoDataUrl", "photoUrl"), base),
-        "logo": to_data_url(pick(row, "logo"), base),
         "example": truthy(pick(row, "example")),
     }
 
@@ -178,8 +143,8 @@ def main() -> int:
 
     cards, seen = [], {}
     for row in rows:
-        card = normalize(row, source.parent)
-        slug = slugify(card["slug"] or "%s %s" % (card["company"], card["project"]))
+        card = normalize(row)
+        slug = slugify(card["slug"] or card["company"] or card["name"])
         seen[slug] = seen.get(slug, 0) + 1
         if seen[slug] > 1:
             slug = "%s-%d" % (slug, seen[slug])

@@ -1,0 +1,142 @@
+PASS  composer: 24847 combinations x 3 phrasings (74541 quotes) pass the grammar lint
+PASS  composer: longest quote in any combination is at most 320 chars
+PASS  composer: the client's own Other text always reaches the quote
+PASS  composer: a saved 'yes' answer reads the same as Absolutely yes
+PASS  personal link: lands directly on the rating step
+PASS  personal link: greeting uses the first name
+PASS  personal link: no intro screen and no start button
+PASS  personal link: details collapsed under 'Not you? Edit details'
+PASS  defaults: 5 stars pre-selected
+PASS  steps: counter reads 1 of 5 on the first question
+PASS  personal link: one tap on Continue reaches the results step
+PASS  defaults: all results chips ticked
+PASS  defaults: exactly BDM team, Broker Hub briefings and Offline guaranteed leads ticked
+PASS  defaults: the other liked chips look disabled but stay tappable
+PASS  liked: a fourth pick is refused with a hint while 3 are ticked
+PASS  liked: unticking a chip works
+PASS  liked: unticking one frees a slot for another
+PASS  recommend: exactly two options, 'Absolutely yes' and 'Maybe'
+PASS  defaults: Absolutely yes selected
+PASS  recommend step: the speed question is gone
+PASS  defaults: consent is NOT pre-ticked and Submit is disabled
+PASS  quote: the liked change is reflected
+PASS  results: unticking a chip works
+PASS  results: unticking a chip changes the quote
+PASS  maybe: no recommendation sentence in the quote
+PASS  results: everything can be unticked, then Continue asks for one
+PASS  default flow: four taps on Continue reach the quote, which matches the composer
+PASS  default flow: still cannot submit without consent
+PASS  default flow: a forced tap on the disabled Submit sends nothing
+PASS  default flow: payload carries the defaults
+PASS  payload: exactly the expected keys, with no project, title, speed or photo
+PASS  preset=none: no stars selected and Continue needs a star tap
+PASS  preset=none: still straight on the first question with the greeting
+PASS  preset=none: no results ticked
+PASS  preset=none: no liked ticked
+PASS  preset=none: no recommend answer selected
+PASS  preset=none: quote uses only what was tapped, consent unticked
+PASS  no params: generic greeting, still no intro
+PASS  no params: details fields open (Your name, Developer)
+PASS  no params: Continue disabled until name and developer are typed
+PASS  no params: Continue enabled once filled
+PASS  no params: greeting updates live
+PASS  no params: moves to results
+PASS  only dev: details fields open and Continue waits
+PASS  only name: details fields open and Continue waits
+PASS  draft: consent ticked by the visitor before the refresh
+PASS  draft: refresh keeps the step
+PASS  draft: consent is never restored ticked
+PASS  draft: restore keeps user changes, defaults do not overwrite unticked answers
+PASS  draft: an emptied results step stays empty after a refresh
+PASS  old v1 draft: ignored and removed, page starts clean with the defaults
+PASS  draft with leftover fields: unknown step falls back to the first question
+PASS  draft with leftover fields: bad ids dropped, liked capped at 3, 'yes' treated as Absolutely yes
+PASS  corrupt draft: page still loads with the defaults
+PASS  old link with project= and title=: ignored, lands on the first question
+PASS  old link with project= and title=: clean quote and payload
+PASS  UI: project, title, photo and speed controls are gone
+PASS  UI: no project, job title, photo, logo or speed wording on any step
+PASS  UI: consent wording no longer mentions a photo
+PASS  card: engine keeps only company, name, rating, quote, example
+PASS  card: stray title, project, tag, photo and logo change nothing (pixel identical, all 3 sizes)
+PASS  composer: SPEED is no longer exported
+PASS  sheet: columns are exactly the new list
+PASS  sheet: published feed has no title, project or photo
+PASS  sheet: Apps Script has no photo, Drive, title, project or speed handling
+PASS  long names at 390px: no horizontal overflow on any step
+PASS  five picks: quote stays within 320 chars
+PASS  empty ENDPOINT at 390px: fallback panel shown, nothing posted
+PASS  empty ENDPOINT at 390px: email option hidden when FALLBACK_EMAIL is empty
+PASS  thank-you at 390px: no horizontal overflow
+PASS  fallback JSON: exactly the payload fields
+PASS  fallback JSON: values correct
+PASS  download: story PNG is produced
+PASS  unsent response survives a refresh
+PASS  long names at 320px: no horizontal overflow on any step
+PASS  empty ENDPOINT at 320px: fallback panel shown, nothing posted
+PASS  empty ENDPOINT at 320px: email option hidden when FALLBACK_EMAIL is empty
+PASS  thank-you at 320px: no horizontal overflow
+PASS  5 stars pre-selected: Continue goes to the results step
+PASS  2 stars: progress shows 1 of 2
+PASS  2 stars: private feedback step, 2 of 2
+PASS  back to 5 stars: full flow again with the pre-ticked answers intact
+PASS  2 stars: submit needs no consent
+PASS  2 stars: one POST as text/plain
+PASS  2 stars: payload is private and carries none of the pre-ticked answers
+PASS  2 stars: thank-you has no card, download or share
+PASS  1 star(s): private feedback path
+PASS  3 star(s): private feedback path
+PASS  remix: cycles through 3 distinct versions and back, matching the composer
+PASS  edited quote is kept when going back and forth
+PASS  reset restores the composed quote
+PASS  consent unchecked by default and Submit disabled
+PASS  success: exactly one POST, text/plain JSON
+PASS  success: payload publishable, recommend label is 'Absolutely yes'
+PASS  success: card shown, fallback hidden
+PASS  failed request: fallback shown with retry, email and download
+PASS  failed request: mailto carries the JSON and ends with Best Regards
+PASS  failed request: card is still offered
+PASS  offline: fallback shown and data kept
+PASS  offline then online: Try sending again succeeds
+PASS  demo: EXAMPLE data prefilled and tagged, straight on the first question
+PASS  demo: consent still unticked
+PASS  demo: no request to the endpoint and no draft stored
+PASS  honeypot: filled trap means nothing is posted
+PASS  markup in params is shown as text, never run
+PASS  keyboard: arrow keys move the rating to 5
+PASS  keyboard: Enter on Continue advances and focus lands on the heading
+PASS  keyboard: Space ticks a chip
+PASS  liked: fourth pick is refused with a hint
+PASS  keyboard: arrow keys move between the two recommend answers
+PASS  maybe: quote has no recommendation sentence
+PASS  reduced motion: no confetti drawn
+PASS  accessibility: every control has a label or text
+PASS  tap targets: chips, stars, inputs and buttons are at least 56px tall
+PASS  embed: 3 example cards, each with an EXAMPLE tag
+PASS  embed: name on the first line, developer on the second
+PASS  embed: no avatar, photo or project pill
+PASS  embed: no JSON-LD for example entries
+PASS  embed: next arrow moves the carousel
+PASS  embed: wall layout shows all 3 cards and hides arrows and dots
+PASS  embed: Apps Script envelope is read, JSON-LD has AggregateRating and Reviews
+PASS  embed: stray title, project and photo in the data are ignored
+PASS  embed: quote markup is text only; a card without a name shows the developer once
+PASS  embed: no horizontal page overflow on mobile
+PASS  link builder: only Developer and Contact name fields, no project or title
+PASS  link builder: 'Pre-tick answers' is on by default and the link has no preset param
+PASS  link builder: turning the toggle off adds preset=none
+PASS  link builder: turning it back on removes preset=none
+PASS  link builder: email ends with Best Regards and the sender
+PASS  link builder: WhatsApp text has the link and greeting
+PASS  link builder: warning hidden when developer and contact are filled
+PASS  link builder: generated link goes straight in, prefilled and pre-ticked
+PASS  link builder: the preset=none link starts empty
+PASS  render_cards --from-json: only the 2 consented rows are rendered, named by developer
+PASS  render_cards --approved-only: only the approved row is rendered
+PASS  render_cards --from-json: a saved published feed renders every row
+PASS  render_cards: a row keeps only slug, company, name, rating, quote, example
+PASS  sample data: every entry is flagged EXAMPLE and has no title, project or photo
+PASS  no JavaScript console errors in any scenario
+PASS  aborted POST logs exactly one expected network line and no script error
+
+140 passed, 0 failed

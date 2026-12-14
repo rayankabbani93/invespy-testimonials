@@ -22,12 +22,12 @@ To preview locally, serve the folder (for example `python3 -m http.server` insid
 
 ```json
 { "testimonials": [
-  { "id": "abc", "company": "…", "name": "…", "title": "…", "project": "…",
-    "rating": 5, "quote": "…", "photo": "https://…", "date": "2026-01-15" }
+  { "id": "abc", "company": "…", "name": "…",
+    "rating": 5, "quote": "…", "date": "2026-01-15" }
 ] }
 ```
 
-A plain array of the same objects also works. `photo` is optional: without it the card shows initials. Only `https://` image addresses (or embedded image data) are accepted.
+A plain array of the same objects also works. `company` is the developer. Each card shows the stars, the quote, the name on the first line and the developer on the second. There are no photos, logos or avatars, and any other field in the data is ignored.
 
 ## Layout
 
@@ -56,4 +56,4 @@ The script writes a JSON-LD block (`Organization` with `AggregateRating` and one
 
 ## Safety
 
-All text from the data is inserted as plain text, never as HTML. Photo addresses that are not `https://` or embedded image data are ignored. The data is fetched only when the section is about to scroll into view, and photos load lazily.
+All text from the data is inserted as plain text, never as HTML. The section loads no images. The data is fetched only when the section is about to scroll into view.
