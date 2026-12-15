@@ -359,7 +359,7 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:#B44BE8;box-shad
    FALLBACK_EMAIL: address used by the "Send by email" fallback button.
              Leave it empty to hide the email option.
    ===================================================================== */
-const ENDPOINT = "";
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwgVZQz0G_9yy7mwXwcyyKJFm5-oRjHqLCGoLQ8H7D5QH5nJPFf-jct2-Vx2UHS99Jpkw/exec";
 const FALLBACK_EMAIL = "";
 </script>
 
@@ -1155,18 +1155,62 @@ const FALLBACK_EMAIL = "";
   }
 
   function send(payload) {
-    /* Returns a promise of true when the request left the device. */
+    /* Returns a promise of true when the request left the device.
+       The card image is rendered just before posting and is not kept in the stored payload,
+       so the saved draft and the JSON download stay small. */
     if (DEMO) return Promise.resolve(true);            /* preview mode never posts */
     if ($('website').value) return Promise.resolve(true); /* honeypot: pretend, post nothing */
     if (!ENDPOINT || navigator.onLine === false) return Promise.resolve(false);
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
-    /* text/plain plus no-cors keeps this a simple request, so Apps Script needs no CORS preflight. */
-    return fetch(ENDPOINT, {
-      method: 'POST', mode: 'no-cors', redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined
-    }).then(function () { clearTimeout(timer); return true; }, function () { clearTimeout(timer); return false; });
+    return cardImage(payload).then(function (img) {
+      var body = Object.assign({}, payload, {
+        name: payload.contact || '',
+        developer: payload.company || '',
+        stars: payload.rating,
+        cardImage: img ? img.dataUrl : '',
+        cardImageType: img ? img.type : ''
+      });
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+      /* text/plain plus no-cors keeps this a simple request, so Apps Script needs no CORS preflight.
+         The response is opaque (a redirect to googleusercontent.com), so any completed request counts as sent. */
+      return fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined
+      }).then(function () { clearTimeout(timer); return true; }, function () { clearTimeout(timer); return false; });
+    });
+  }
+
+  /* ---------- Card image for the email ---------- */
+  var JPEG_QUALITY = 0.9;
+  var MAX_JPEG_BYTES = 600 * 1024;
+  function dataUrlBytes(url) {
+    var b64 = String(url || '').split(',')[1] || '';
+    var pad = b64.slice(-2) === '==' ? 2 : b64.slice(-1) === '=' ? 1 : 0;
+    return Math.floor(b64.length * 3 / 4) - pad;
+  }
+  function cardImage(p) {
+    /* 1080x1350 card sent with the submission for the email to Rayan.
+       JPEG at quality 0.9 by default (about 300 to 600 KB). If it is over 600 KB, the quality steps down
+       a little, but never below 0.8, so the card stays sharp. PNG is used only if it turns out smaller.
+       Private feedback (1 to 3 stars) has no card. A rendering problem never stops the submission. */
+    if (!p || !(p.rating >= 4)) return Promise.resolve(null);
+    try {
+      var data = { company: p.company, name: p.contact, rating: p.rating, quote: p.quote, example: false };
+      return window.InvespyCard.ready(data).then(function () {
+        var canvas = window.InvespyCard.render(data, 'portrait');
+        var jpg = '', q = JPEG_QUALITY;
+        for (; q >= 0.8; q -= 0.05) {
+          jpg = canvas.toDataURL('image/jpeg', q);
+          if (jpg.indexOf('data:image/jpeg') !== 0 || dataUrlBytes(jpg) <= MAX_JPEG_BYTES) break;
+        }
+        var jpgOk = jpg.indexOf('data:image/jpeg') === 0;
+        var png = canvas.toDataURL('image/png');
+        var pngOk = png.indexOf('data:image/png') === 0;
+        if (pngOk && (!jpgOk || dataUrlBytes(png) < dataUrlBytes(jpg))) return { dataUrl: png, type: 'image/png' };
+        return jpgOk ? { dataUrl: jpg, type: 'image/jpeg' } : null;
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
   }
 
   function submit() {

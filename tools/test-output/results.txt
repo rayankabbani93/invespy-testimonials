@@ -28,7 +28,7 @@ PASS  default flow: four taps on Continue reach the quote, which matches the com
 PASS  default flow: still cannot submit without consent
 PASS  default flow: a forced tap on the disabled Submit sends nothing
 PASS  default flow: payload carries the defaults
-PASS  payload: exactly the expected keys, with no project, title, speed or photo
+PASS  payload: exactly the expected keys plus name, developer, stars and the card image, with no project, title, speed or photo
 PASS  preset=none: no stars selected and Continue needs a star tap
 PASS  preset=none: still straight on the first question with the greeting
 PASS  preset=none: no results ticked
@@ -62,7 +62,7 @@ PASS  card: stray title, project, tag, photo and logo change nothing (pixel iden
 PASS  composer: SPEED is no longer exported
 PASS  sheet: columns are exactly the new list
 PASS  sheet: published feed has no title, project or photo
-PASS  sheet: Apps Script has no photo, Drive, title, project or speed handling
+PASS  sheet: Apps Script has no photo, title, project or speed handling
 PASS  long names at 390px: no horizontal overflow on any step
 PASS  five picks: quote stays within 320 chars
 PASS  empty ENDPOINT at 390px: fallback panel shown, nothing posted
@@ -131,12 +131,27 @@ PASS  link builder: WhatsApp text has the link and greeting
 PASS  link builder: warning hidden when developer and contact are filled
 PASS  link builder: generated link goes straight in, prefilled and pre-ticked
 PASS  link builder: the preset=none link starts empty
+PASS  card email: one POST, text/plain
+PASS  card email: payload has every detail (name, developer, ref, stars, results, liked, recommend, quote, consent, user agent)
+PASS  card email: card image is a real 1080x1350 PNG or JPEG under the size limit
+PASS  card email: success shown, fallback hidden
+PASS  card email: the stored draft and the JSON download do not hold the image
+PASS  opaque response: redirected answer is treated as sent, success shown, no retry panel
+PASS  opaque response: the card image went with the POST
+PASS  network error: retry panel shown with Try sending again
+PASS  network error: Try sending again posts again with the same id and the card image, then shows success
+PASS  JPEG fallback: a PNG over 2 MB is sent as a 1080x1350 JPEG instead
+PASS  private feedback: posted with every field, name and developer, and an empty card image
+PASS  apps script: emails rayan@invespy.com with the subject 'New Invespy testimonial: {name}, {developer}'
+PASS  apps script: card attached and shown inline, saved to the Drive folder, Submissions tab, testEmail, published feed
+PASS  apps script: uses only the Sheet, Drive and Mail services (plus LockService)
+PASS  apps script: syntax check passes
 PASS  render_cards --from-json: only the 2 consented rows are rendered, named by developer
 PASS  render_cards --approved-only: only the approved row is rendered
 PASS  render_cards --from-json: a saved published feed renders every row
 PASS  render_cards: a row keeps only slug, company, name, rating, quote, example
 PASS  sample data: every entry is flagged EXAMPLE and has no title, project or photo
 PASS  no JavaScript console errors in any scenario
-PASS  aborted POST logs exactly one expected network line and no script error
+PASS  aborted POSTs log exactly two expected network lines (failure test and retry test) and no script error
 
-140 passed, 0 failed
+155 passed, 0 failed

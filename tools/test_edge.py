@@ -8,6 +8,7 @@ fake endpoint are intercepted, so nothing ever leaves the machine.
 Output: tools/test-output/ (screenshots, phrasings.txt, results.txt).
 """
 import functools
+import struct
 import http.server
 import base64
 import json
@@ -22,6 +23,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tools" / "test-output"
 FAKE_ENDPOINT = "https://endpoint.test/exec"
+LIVE_ENDPOINT = re.search(r'const ENDPOINT = "([^"]*)";', (ROOT / "index.html").read_text(encoding="utf-8")).group(1)
 LONG_COMPANY = "International Example Real Estate Development and Investment Holding Group LLC"
 LONG_NAME = "Alexandria Example-Longsurname of the Example Family"
 KEY = "invespy.testimonial.draft.v2"
@@ -31,8 +33,9 @@ RES_IDS = ["leads", "meetings", "sales", "intl", "visibility", "network", "cost"
 LIKED_IDS = ["bdm", "hub", "offline", "fast", "reporting", "onboarding", "crm"]
 PAYLOAD_KEYS = ["id", "timestamp", "ref", "company", "contact", "rating", "results", "liked", "recommend", "quote",
                 "consent", "publishable", "privateFeedback", "userAgent", "pageUrl"]
-SHEET_COLUMNS = ["timestamp", "ref", "company", "contact", "rating", "results", "liked", "recommend", "quote", "consent",
-                 "publishable", "privateFeedback", "approved", "id", "userAgent", "pageUrl"]
+POST_KEYS = PAYLOAD_KEYS + ["name", "developer", "stars", "cardImage", "cardImageType"]
+SHEET_COLUMNS = ["timestamp", "name", "developer", "ref", "stars", "results", "liked", "recommend", "quote", "consent",
+                 "privateFeedback", "userAgent", "cardLink", "cardType", "publishable", "approved", "id", "pageUrl", "emailStatus"]
 MOBILE = dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
 
 results, console_errors, expected_network_errors = [], [], []
@@ -62,8 +65,8 @@ def new_page(browser, base, endpoint=None, mode="ok", email="", **ctx_args):
 
     def patch(route):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        if endpoint:
-            html = html.replace('const ENDPOINT = "";', 'const ENDPOINT = "%s";' % endpoint)
+        # Tests never use the real endpoint: blank it unless a fake one is given.
+        html = re.sub(r'const ENDPOINT = "[^"]*";', 'const ENDPOINT = "%s";' % (endpoint or ""), html, count=1)
         if email:
             html = html.replace('const FALLBACK_EMAIL = "";', 'const FALLBACK_EMAIL = "%s";' % email)
         route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html)
@@ -325,7 +328,8 @@ def main() -> int:
         check("default flow: payload carries the defaults", len(posts) == 1 and body.get("rating") == 5 and len(body.get("results", [])) == 7
               and body.get("liked") == ["Dedicated BDM team", "Broker Hub briefings", "Offline guaranteed leads"]
               and body.get("recommend") == "Absolutely yes" and body.get("consent") is True and body.get("publishable") is True, body)
-        check("payload: exactly the expected keys, with no project, title, speed or photo", sorted(body.keys()) == sorted(PAYLOAD_KEYS), sorted(body.keys()))
+        check("payload: exactly the expected keys plus name, developer, stars and the card image, with no project, title, speed or photo",
+              sorted(body.keys()) == sorted(POST_KEYS), sorted(k for k in body.keys() if k != "cardImage"))
         ctx.close()
 
         # ---- 4. preset=none ----
@@ -431,7 +435,7 @@ def main() -> int:
         nxt(page)
         page.wait_for_selector('.step[data-step="done"]:not([hidden])'); page.wait_for_timeout(400)
         body = json.loads(posts[0]["body"]) if posts else {}
-        check("old link with project= and title=: clean quote and payload", "Example Tower" not in stray_quote and sorted(body.keys()) == sorted(PAYLOAD_KEYS)
+        check("old link with project= and title=: clean quote and payload", "Example Tower" not in stray_quote and sorted(body.keys()) == sorted(POST_KEYS)
               and "Example Tower" not in json.dumps({k: v for k, v in body.items() if k != "pageUrl"}) and body.get("ref") == "joseph", body)
         ctx.close()
 
@@ -465,8 +469,9 @@ def main() -> int:
         feed_keys = re.findall(r"^\s{6}(\w+):", re.search(r"out\.push\(\{(.*?)\}\);", gs, re.S).group(1), re.M)
         check("sheet: published feed has no title, project or photo", feed_keys == ["id", "company", "name", "rating", "quote", "consent", "approved", "date"], feed_keys)
         low = gs.lower()
-        left = [w for w in ("photo", "driveapp", "jobtitle", "project", "speed", "logo") if w in low]
-        check("sheet: Apps Script has no photo, Drive, title, project or speed handling", not left, left)
+        low = low.replace("higher project visibility", "")  # a real results label in the testEmail() sample
+        left = [w for w in ("photo", "jobtitle", "project", "speed", "logo") if w in low]
+        check("sheet: Apps Script has no photo, title, project or speed handling", not left, left)
 
         # ---- 9. Very long developer and name, ENDPOINT empty fallback, 320px wide ----
         from urllib.parse import quote
@@ -755,6 +760,149 @@ def main() -> int:
         check("link builder: the preset=none link starts empty", page2.locator("#stars .star.on").count() == 0 and page2.locator("#next").is_disabled()
               and "Hi Sara" in page2.locator("#h-rating").inner_text())
         ctx2.close(); ctx.close()
+
+        # ---- 18b. Card image in the POST (email to Rayan) ----
+        def image_info(body):
+            url = body.get("cardImage") or ""
+            head, _, b64 = url.partition(",")
+            raw = base64.b64decode(b64) if b64 else b""
+            size = None
+            if raw[:8] == b"\x89PNG\r\n\x1a\n":
+                size = struct.unpack(">II", raw[16:24])
+            elif raw[:2] == b"\xff\xd8":
+                i = 2
+                while i < len(raw) - 9:
+                    if raw[i] != 0xFF:
+                        i += 1; continue
+                    marker = raw[i + 1]
+                    if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                        h, w = struct.unpack(">HH", raw[i + 5:i + 9]); size = (w, h); break
+                    i += 2 + struct.unpack(">H", raw[i + 2:i + 4])[0]
+            return head, raw, size
+
+        ctx, page, posts = new_page(browser, base, endpoint=FAKE_ENDPOINT)
+        open_form(page, base, "?dev=Example%20Developer&name=Sara%20Example&ref=gaelle")
+        full_flow(page, results_ids=["leads", "meetings", "sales"], liked_ids=["fast", "crm"], rec="maybe")
+        nxt(page)
+        page.wait_for_selector('.step[data-step="done"]:not([hidden])'); page.wait_for_timeout(600)
+        body = json.loads(posts[0]["body"]) if posts else {}
+        head, raw, size = image_info(body)
+        check("card email: one POST, text/plain", len(posts) == 1 and posts[0]["method"] == "POST" and posts[0]["type"].startswith("text/plain"))
+        check("card email: payload has every detail (name, developer, ref, stars, results, liked, recommend, quote, consent, user agent)",
+              body.get("name") == "Sara Example" and body.get("developer") == "Example Developer" and body.get("ref") == "gaelle"
+              and body.get("stars") == 5 and body.get("rating") == 5 and body.get("contact") == "Sara Example" and body.get("company") == "Example Developer"
+              and body.get("results") == ["Quality broker leads", "Booked broker meetings", "Faster sales"]
+              and sorted(body.get("liked", [])) == ["Fast responsiveness", "The developer backend and CRM"] and body.get("recommend") == "Maybe"
+              and len(body.get("quote", "")) > 20 and body.get("consent") is True and bool(body.get("userAgent")) and bool(body.get("id"))
+              and bool(body.get("timestamp")), {k: v for k, v in body.items() if k != "cardImage"})
+        check("card email: card image is a real 1080x1350 PNG or JPEG under the size limit",
+              head in ("data:image/png;base64", "data:image/jpeg;base64") and size == (1080, 1350)
+              and body.get("cardImageType") == head[5:].split(";")[0] and len(raw) < 3 * 1024 * 1024, (head, size, len(raw), body.get("cardImageType")))
+        print("      card image sent: %s, %d KB" % (head, len(raw) // 1024))
+        (OUT / "posted-card-image").with_suffix(".jpg" if "jpeg" in head else ".png").write_bytes(raw)
+        check("card email: success shown, fallback hidden", page.locator("#fallback").is_hidden() and "with the Invespy team" in page.locator("#doneSub").inner_text())
+        stored = page.evaluate("k => localStorage.getItem(k)", KEY) or ""
+        check("card email: the stored draft and the JSON download do not hold the image", "cardImage" not in stored and len(stored) < 20000, len(stored))
+        ctx.close()
+
+        # ---- 18c. Opaque Apps Script style answer (redirect to another origin) counts as sent ----
+        ctx = browser.new_context(accept_downloads=True, **MOBILE)
+        posts2 = []
+        html = (ROOT / "index.html").read_text(encoding="utf-8").replace('const ENDPOINT = "%s";' % LIVE_ENDPOINT, 'const ENDPOINT = "https://script.example.test/macros/s/abc/exec";')
+        ctx.route("**/index.html*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html))
+        def redirect_hit(route):
+            posts2.append(route.request.post_data)
+            route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+        # Playwright cannot route the redirect hop of a no-cors POST, so the mock answers like the final
+        # Apps Script page: 200 JSON without CORS headers, which the browser hands to the page as an opaque response.
+        ctx.route("https://script.example.test/**", redirect_hit)
+        page = ctx.new_page()
+        errs = []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        open_form(page, base, PERSONAL)
+        full_flow(page); nxt(page)
+        page.wait_for_selector('.step[data-step="done"]:not([hidden])'); page.wait_for_timeout(800)
+        b2 = json.loads(posts2[0]) if posts2 else {}
+        check("opaque response: redirected answer is treated as sent, success shown, no retry panel", len(posts2) == 1
+              and page.locator("#fallback").is_hidden() and "with the Invespy team" in page.locator("#doneSub").inner_text() and not errs, (len(posts2), errs))
+        check("opaque response: the card image went with the POST", (b2.get("cardImage") or "").startswith("data:image/"))
+        ctx.close()
+
+        # ---- 18d. Network error: retry panel, and Try sending again posts the same id with the card ----
+        state = {"fail": True}
+        ctx = browser.new_context(accept_downloads=True, **MOBILE)
+        posts3 = []
+        html = (ROOT / "index.html").read_text(encoding="utf-8").replace('const ENDPOINT = "%s";' % LIVE_ENDPOINT, 'const ENDPOINT = "%s";' % FAKE_ENDPOINT)
+        ctx.route("**/index.html*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html))
+        def flaky(route):
+            posts3.append(route.request.post_data)
+            if state["fail"]:
+                route.abort("failed")
+            else:
+                route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+        ctx.route("https://endpoint.test/**", flaky)
+        page = ctx.new_page()
+        page.on("console", lambda m: expected_network_errors.append(m.text) if m.type == "error" and "net::ERR_FAILED" in m.text
+                else (console_errors.append(m.text) if m.type == "error" else None))
+        page.on("pageerror", lambda e: console_errors.append("pageerror: " + str(e)))
+        open_form(page, base, PERSONAL)
+        full_flow(page); nxt(page)
+        page.wait_for_selector('.step[data-step="done"]:not([hidden])'); page.wait_for_timeout(600)
+        check("network error: retry panel shown with Try sending again", len(posts3) == 1 and page.locator("#fallback").is_visible()
+              and page.locator("#retry").is_visible())
+        state["fail"] = False
+        page.locator("#retry").click(); page.wait_for_timeout(1500)
+        p_a = json.loads(posts3[0]) if posts3 else {}
+        p_b = json.loads(posts3[1]) if len(posts3) > 1 else {}
+        check("network error: Try sending again posts again with the same id and the card image, then shows success",
+              len(posts3) == 2 and p_a.get("id") == p_b.get("id") and (p_b.get("cardImage") or "").startswith("data:image/")
+              and page.locator("#fallback").is_hidden(), len(posts3))
+        ctx.close()
+
+        # ---- 18e. JPEG fallback when the PNG is over 2 MB, and 1 to 3 stars send no card ----
+        ctx, page, posts = new_page(browser, base, endpoint=FAKE_ENDPOINT)
+        open_form(page, base, PERSONAL)
+        page.evaluate("""() => { const td = HTMLCanvasElement.prototype.toDataURL;
+            HTMLCanvasElement.prototype.toDataURL = function (type, q) {
+              const r = td.call(this, type, q);
+              if ((!type || type === 'image/png') && this.width === 1080 && this.height === 1350) return r + 'A'.repeat(3 * 1024 * 1024);
+              return r; }; }""")
+        full_flow(page); nxt(page)
+        page.wait_for_selector('.step[data-step="done"]:not([hidden])'); page.wait_for_timeout(600)
+        body = json.loads(posts[0]["body"]) if posts else {}
+        head, raw, size = image_info(body)
+        check("JPEG fallback: a PNG over 2 MB is sent as a 1080x1350 JPEG instead", head == "data:image/jpeg;base64"
+              and body.get("cardImageType") == "image/jpeg" and size == (1080, 1350) and len(raw) < 2 * 1024 * 1024, (head, size, len(raw)))
+        ctx.close()
+        ctx, page, posts = new_page(browser, base, endpoint=FAKE_ENDPOINT)
+        open_form(page, base, PERSONAL)
+        page.locator('#stars [data-id="2"]').click(); nxt(page)
+        page.fill("#f-feedback", "Example private feedback.")
+        nxt(page)
+        page.wait_for_selector('.step[data-step="done"]:not([hidden])'); page.wait_for_timeout(400)
+        body = json.loads(posts[0]["body"]) if posts else {}
+        check("private feedback: posted with every field, name and developer, and an empty card image", len(posts) == 1
+              and sorted(body.keys()) == sorted(POST_KEYS) and body.get("cardImage") == "" and body.get("stars") == 2
+              and body.get("name") == "Sara Example" and body.get("privateFeedback") == "Example private feedback.",
+              sorted(k for k in body.keys() if k != "cardImage"))
+        ctx.close()
+
+        # ---- 18f. Apps Script source checks for the email ----
+        gs = (ROOT / "apps-script" / "Code.gs").read_text(encoding="utf-8")
+        check("apps script: emails rayan@invespy.com with the subject 'New Invespy testimonial: {name}, {developer}'",
+              "var NOTIFY_EMAIL = 'rayan@invespy.com';" in gs and "'New Invespy testimonial: '" in gs and "MailApp.sendEmail(" in gs)
+        check("apps script: card attached and shown inline, saved to the Drive folder, Submissions tab, testEmail, published feed",
+              "attachments = [blob]" in gs and "inlineImages = { card: blob }" in gs and "cid:card" in gs
+              and "var FOLDER_NAME = 'Invespy Testimonial Cards';" in gs and "var SHEET_NAME = 'Submissions';" in gs
+              and "function testEmail()" in gs and "function setup()" in gs and "action === 'published'" in gs)
+        services = sorted(set(re.findall(r"\b([A-Z][A-Za-z]+App|MailApp|LockService|PropertiesService|UrlFetchApp|CacheService|ScriptApp)\b", gs)))
+        check("apps script: uses only the Sheet, Drive and Mail services (plus LockService)",
+              set(services) <= {"SpreadsheetApp", "DriveApp", "MailApp", "LockService"}, services)
+        gs_copy = OUT / "code-gs-syntax-check.js"
+        gs_copy.write_text(gs, encoding="utf-8")
+        syntax = subprocess.run(["node", "--check", str(gs_copy)], capture_output=True, text=True)
+        check("apps script: syntax check passes", syntax.returncode == 0, syntax.stderr[-300:])
+
         browser.close()
 
     # ---- 19. render_cards.py --from-json ----
@@ -806,7 +954,7 @@ def main() -> int:
           all(e.get("example") is True and not ({"title", "project", "photo", "logo", "jobTitle"} & set(e)) for e in examples + embed_data))
 
     check("no JavaScript console errors in any scenario", not console_errors, console_errors[:5])
-    check("aborted POST logs exactly one expected network line and no script error", len(expected_network_errors) == 1, expected_network_errors)
+    check("aborted POSTs log exactly two expected network lines (failure test and retry test) and no script error", len(expected_network_errors) == 2, expected_network_errors)
     srv.shutdown()
 
     failed = [r for r in results if not r[1]]
